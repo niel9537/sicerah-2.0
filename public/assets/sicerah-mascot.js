@@ -9,8 +9,43 @@
     const status = dialog.querySelector('.sc-chat-status');
     const input = form.querySelector('input');
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    let audioContext;
+    let lastHoverSound = 0;
     let idleIndex = 0;
     const prompts = ['Tanya indikator yuk!', 'Cari target atau realisasi?', 'IKD, IKU, IKK, atau makro?'];
+
+    // Bunyi kecil sintetis agar tidak perlu memuat aset audio tambahan.
+    function playMascotSound(kind = 'click') {
+        if (reducedMotion.matches) return;
+        try {
+            audioContext ||= new (window.AudioContext || window.webkitAudioContext)();
+            if (audioContext.state === 'suspended') audioContext.resume();
+            const now = audioContext.currentTime;
+            const notes = kind === 'hover' ? [659.25] : [523.25, 783.99];
+            notes.forEach((frequency, index) => {
+                const oscillator = audioContext.createOscillator();
+                const gain = audioContext.createGain();
+                oscillator.type = 'sine';
+                oscillator.frequency.setValueAtTime(frequency, now + index * 0.055);
+                gain.gain.setValueAtTime(0.0001, now + index * 0.055);
+                gain.gain.exponentialRampToValueAtTime(kind === 'hover' ? 0.035 : 0.055, now + index * 0.055 + 0.012);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + index * 0.055 + 0.16);
+                oscillator.connect(gain).connect(audioContext.destination);
+                oscillator.start(now + index * 0.055);
+                oscillator.stop(now + index * 0.055 + 0.18);
+            });
+        } catch (_) {
+            // Audio is an enhancement; the mascot remains fully usable if blocked.
+        }
+    }
+
+    trigger.addEventListener('pointerenter', event => {
+        if (event.pointerType === 'touch') return;
+        const now = Date.now();
+        if (now - lastHoverSound < 900) return;
+        lastHoverSound = now;
+        playMascotSound('hover');
+    });
     setInterval(() => {
         if (document.hidden || dialog.open || trigger.matches(':hover, :focus')) return;
         greeting.textContent = prompts[++idleIndex % prompts.length];
@@ -26,6 +61,7 @@
     trigger.addEventListener('pointerleave', () => trigger.style.setProperty('--sc-lean', '0deg'));
     trigger.addEventListener('click', () => {
         if (dialog.open) return;
+        playMascotSound('click');
         previousOverflow = document.body.style.overflow;
         trigger.classList.remove('is-inviting');
         trigger.classList.add('is-clicked');
