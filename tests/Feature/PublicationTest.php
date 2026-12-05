@@ -25,7 +25,9 @@ class PublicationTest extends TestCase
         Schema::create('periode', function (Blueprint $table) {
             $table->id(); $table->integer('tahun'); $table->integer('triwulan'); $table->string('status');
         });
-        (require database_path('migrations/2026_11_22_000004_create_publications_table.php'))->up();
+        $this->artisan('migrate', [
+            '--path' => ['database/migrations/2026_11_22_000004_create_publications_table.php'],
+        ])->assertSuccessful();
         $this->withoutVite();
         $this->travelTo(now()->setDate(2026, 11, 22)->setTime(12, 0));
     }
@@ -98,6 +100,29 @@ class PublicationTest extends TestCase
         $this->get(route('publik.publikasi.show', $future))->assertNotFound();
         $this->travel(1)->days();
         $this->get(route('publik.publikasi.show', $future))->assertOk();
+    }
+
+    public function test_publication_deployment_publishes_forum_news_once(): void
+    {
+        $this->travelTo(now()->setDate(2026, 12, 5));
+        $existing = Publication::create($this->data(['judul' => 'Berita sebelumnya']));
+        $paths = [
+            'database/migrations/2026_11_22_000004_create_publications_table.php',
+            'database/migrations/2026_12_05_000005_add_gallery_and_markdown_to_publications.php',
+            'database/migrations/2026_12_05_000006_add_sicerah_coordination_publication.php',
+        ];
+
+        $this->artisan('migrate', ['--path' => $paths])->assertSuccessful();
+        $this->artisan('migrate', ['--path' => $paths])->assertSuccessful();
+
+        $this->assertDatabaseCount('publications', 2);
+        $article = Publication::published()->whereKeyNot($existing->id)->sole();
+        $this->assertTrue(Publication::forCarousel()->get()->contains($article));
+        $this->get(route('publik.publikasi'))->assertOk()->assertSee($article->judul)->assertSee($existing->judul);
+        $this->get(route('publik.publikasi.show', $article))->assertOk()
+            ->assertSee('Forum koordinasi ini berfokus')
+            ->assertSee($article->cover_url)
+            ->assertSee('Diskusi peserta dalam forum koordinasi SICERAH.');
     }
 
     public function test_cms_saves_uploads_replaces_covers_unpublishes_and_deletes(): void

@@ -6,7 +6,7 @@
 
 File `.cpanel.yml` harus berada di root repository. File `deploy/sync-production.sh` juga harus di-commit. Jalankan `git add .cpanel.yml deploy/sync-production.sh && git commit -m "Deploy selektif SICERAH" && git push origin main` di PowerShell.
 
-Abaikan `.env`, `storage`, `vendor`, `bootstrap/cache`, `index.php`, `.htaccess`, upload yang dikenal dan file DB saat sinkronisasi; tidak menggunakan `--delete`. File di direktori upload lain yang tidak tercantum HARUS ditambahkan ke exclude sebelum dipakai. Perubahan `composer.lock` perlu `composer install` terpisah. Migrasi perlu backup dan review terpisah. Modifikasi kode langsung di hosting dapat ditimpa oleh file dengan nama sama pada repository.
+Abaikan `.env`, `storage`, `vendor`, `bootstrap/cache`, `index.php`, `.htaccess`, upload yang dikenal dan file DB saat sinkronisasi; tidak menggunakan `--delete`. File di direktori upload lain yang tidak tercantum HARUS ditambahkan ke exclude sebelum dipakai. Perubahan `composer.lock` perlu `composer install` terpisah. Setelah sinkronisasi, skrip menjalankan tiga migrasi publikasi yang tercantum di `deploy/sync-production.sh`, termasuk penambahan berita forum koordinasi SICERAH. Migrasi lainnya perlu backup dan review terpisah. Modifikasi kode langsung di hosting dapat ditimpa oleh file dengan nama sama pada repository.
 
 **Peringatan keamanan:** pengguna melaporkan root Laravel dan `index.php` campur di `public_html/bappelitbangda.niasbaratkab.go.id`. Periksa Document Root dan perlindungan `.env`, `.git`, `vendor`, `storage`, `config` dan folder privat; desain Laravel yang disarankan adalah Document Root menunjuk ke `/public`.
 

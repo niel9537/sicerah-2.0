@@ -38,5 +38,10 @@ rsync -a --itemize-changes \
   --exclude='*.log' \
   "$SRC/" "$DEST/"
 
-echo 'Selesai sinkronisasi selektif. .env/storage/vendor/index.php existing tidak ditimpa.'
-echo 'PERHATIAN: Tidak ada composer install, migrasi database, ataupun cache clear otomatis.'
+cd "$DEST"
+/usr/local/bin/php artisan migrate --force --no-interaction \
+  --path=database/migrations/2026_11_22_000004_create_publications_table.php \
+  --path=database/migrations/2026_12_05_000005_add_gallery_and_markdown_to_publications.php \
+  --path=database/migrations/2026_12_05_000006_add_sicerah_coordination_publication.php
+
+echo 'Sinkronisasi selektif dan migrasi publikasi selesai.'
