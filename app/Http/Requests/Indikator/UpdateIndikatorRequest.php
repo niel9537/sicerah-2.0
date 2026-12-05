@@ -14,7 +14,7 @@ class UpdateIndikatorRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'jenis'            => 'required|in:IKU,IKK,IKD',
+            'jenis'            => 'required|in:IKU,IKK,IKD,MAKRO',
             'aspek'            => 'nullable|string|max:120',
             'is_iku'           => 'nullable|boolean',
             'is_makro'         => 'nullable|boolean',
@@ -23,7 +23,7 @@ class UpdateIndikatorRequest extends FormRequest
             'sasaran_rpjmd_id' => 'nullable|integer|exists:sasaran_rpjmd,id',
             'nama'             => 'required|string|max:255',
             'satuan'           => 'nullable|string|max:100',
-            'sumber_data'      => 'nullable|string|max:255',
+            'sumber_data'      => 'nullable|in:RPJMD,RENSTRA',
             'keterangan'       => 'nullable|string',
         ];
     }

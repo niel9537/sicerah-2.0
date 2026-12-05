@@ -23,9 +23,14 @@ class IndicatorDataService
         $points = [];
 
         foreach ($years as $year) {
-            $targetModel = $targets->firstWhere('tahun', $year);
-            $actualModel = $this->lastRealisation($realisations, $year);
+            $targetModel = $targets->first(fn ($row) => (int) $row->tahun === $year && (int) $row->triwulan === 0);
+            $actualModel = $this->latest($realisations, $year);
+            $quarter = $actualModel ? (int) $actualModel->triwulan : null;
+            $quarterTarget = $quarter > 0
+                ? $targets->first(fn ($row) => (int) $row->tahun === $year && (int) $row->triwulan === $quarter)
+                : null;
             $target = $this->parser->parse($targetModel?->getRawOriginal('target'));
+            $targetPeriode = $this->parser->parse($quarterTarget?->getRawOriginal('target'));
             $actual = $this->parser->parse($actualModel?->getRawOriginal('realisasi'));
             $hasActual = $actual['type'] !== 'empty';
             $hasTarget = $target['type'] !== 'empty';
@@ -43,6 +48,8 @@ class IndicatorDataService
                 'target_graph' => $target['graph'],
                 'actual_raw' => $actual['raw'],
                 'actual_graph' => $actual['graph'],
+                'actual_period' => $actualModel ? $this->periodLabel($quarter) : null,
+                'quarter_target_raw' => $targetPeriode['raw'],
                 'updated_at' => collect([$targetModel?->updated_at, $actualModel?->updated_at, $indicator->updated_at])
                     ->filter()->sort()->last(),
             ];
@@ -61,13 +68,18 @@ class IndicatorDataService
 
         return [
             'id' => $indicator->id,
-            'kode' => $indicator->kode,
+            'kode' => $indicator->kode_tampilan,
             'nama' => $indicator->nama,
             'satuan' => $indicator->satuan,
             'aspek' => $indicator->aspek,
-            'is_iku' => (bool) $indicator->is_iku,
+            'jenis' => $indicator->kategori_utama,
+            'is_iku' => $indicator->jenis === 'IKU' || $indicator->is_iku,
             'is_makro' => (bool) $indicator->is_makro,
-            'sumber_data' => $indicator->sumber_data,
+            'is_ikd' => $indicator->jenis === 'IKD' || $indicator->is_ikd,
+            'is_ikk' => $indicator->jenis === 'IKK' || $indicator->is_ikk,
+            'perangkat_daerah' => $indicator->perangkat_daerah,
+            'sumber_data' => $indicator->dokumen_sumber,
+            'arah' => $indicator->arah,
             'keterangan' => $indicator->keterangan,
             'selected' => $selected,
             'points' => array_values($points),
@@ -118,7 +130,7 @@ class IndicatorDataService
             $targetParsed = $this->parser->parse($targetRaw);
 
             // Bila indikator sudah terhubung ke modul pelaporan aktif, periksa realisasi riilnya
-            $actualModel = $this->lastRealisation($realisations, $year);
+            $actualModel = $this->latest($realisations, $year);
             $actualParsed = $this->parser->parse($actualModel?->getRawOriginal('realisasi'));
 
             $hasActual = $actualParsed['type'] !== 'empty';
@@ -137,6 +149,7 @@ class IndicatorDataService
                 'target_graph' => $targetParsed['graph'],
                 'actual_raw' => $actualParsed['raw'],
                 'actual_graph' => $actualParsed['graph'],
+                'actual_period' => $actualModel ? $this->periodLabel((int) $actualModel->triwulan) : null,
                 'updated_at' => collect([$actualModel?->updated_at, $source->updated_at])
                     ->filter()->sort()->last(),
             ];
@@ -170,10 +183,8 @@ class IndicatorDataService
             'is_makro' => $source->jenis === 'IKU' || ($source->jenis === 'IKD' && $source->perangkat_daerah === null),
             'is_ikd' => $source->jenis === 'IKD',
             'is_ikk' => $source->jenis === 'IKK',
-            'sumber_data' => $source->file . ($source->baris ? " (Baris {$source->baris})" : ''),
+            'sumber_data' => 'RPJMD',
             'keterangan' => $source->keterangan,
-            'file' => $source->file,
-            'baris' => $source->baris,
             'targets' => $sourceTargets,
             'selected' => $selected,
             'points' => array_values($points),
@@ -181,12 +192,24 @@ class IndicatorDataService
         ];
     }
 
-    private function lastRealisation(Collection $realisations, int $year): mixed
+    public function latest(Collection $realisations, int $year): mixed
     {
         return $realisations
             ->where('tahun', $year)
-            ->filter(fn ($item) => $this->parser->parse($item->getRawOriginal('realisasi'))['type'] !== 'empty')
-            ->sortByDesc('triwulan')
+            ->filter(fn ($item) => $item->triwulan !== null && $item->status !== 'ditolak'
+                && $this->usable($item->getRawOriginal('realisasi')))
+            ->sortByDesc(fn ($item) => (int) $item->triwulan ?: 5)
             ->first();
+    }
+
+    public function periodLabel(int $quarter): string
+    {
+        return ['Final tahunan', 'TW I', 'TW II', 'TW III', 'TW IV'][$quarter] ?? 'Realisasi';
+    }
+
+    private function usable(mixed $value): bool
+    {
+        return $this->parser->parse($value)['type'] !== 'empty'
+            && ! preg_match('/^(?:N\/?A|NULL|#(?:N\/A|REF!|VALUE!|DIV\/0!))$/i', trim((string) $value));
     }
 }

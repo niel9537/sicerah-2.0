@@ -15,13 +15,16 @@ class RpjmdHierarchy
 
     public function indicators(): Collection
     {
-        return Indikator::with('targets')->orderBy('nama')->orderBy('id')->get();
+        return Indikator::aktif()->with(['targets' => fn ($query) => $query->tahunan()])->orderBy('nama')->orderBy('id')->get();
     }
 
     public function present(array $content, ?Collection $indicators = null): array
     {
         $indicators ??= $this->indicators();
         $byId = $indicators->keyBy('id');
+        $archivedLinks = Indikator::catalogReady()
+            ? Indikator::whereNotNull('indikator_induk_id')->pluck('indikator_induk_id', 'id')
+            : collect();
         $byName = $indicators->groupBy(fn ($item) => $this->normalize($item->nama));
         $sources = RpjmdIndicatorSource::whereNull('perangkat_daerah')->orderBy('id')->get()->groupBy('indikator_id');
         $rows = [];
@@ -34,14 +37,22 @@ class RpjmdHierarchy
             // Follow the existing importer's canonical choice: regional sources,
             // then Bank Data, then the oldest ID. Keep existing achievement IDs.
             $ranked = $matches->sortBy(fn ($item) => [
+                $item->lingkup === 'opd' ? 1 : 0,
                 $item->jenis === 'IKD' ? 0 : ($item->jenis === 'IKU' ? 1 : 2),
                 $sources->has($item->id) ? 0 : 1,
                 $item->bank_data_row !== null ? 0 : 1,
                 $item->id,
             ]);
-            $indicator = $manualId ? $byId->get($manualId) : $ranked->first();
+            $indicator = $manualId ? $byId->get($archivedLinks->get($manualId, $manualId)) : null;
+            $ambiguousBankRows = $ranked->whereNotNull('baris_bank_rpjmd')->count() > 1;
+            if (! $indicator && $ambiguousBankRows) {
+                $sorotan = $ranked->filter(fn ($item) => $item->lingkup === 'daerah' && ($item->is_iku || $item->is_makro));
+                $indicator = $sorotan->count() === 1 ? $sorotan->first() : null;
+            } elseif (! $indicator) {
+                $indicator = $ranked->first();
+            }
             $row['indikator'] = $indicator;
-            $row['ambiguous'] = false;
+            $row['ambiguous'] = $ambiguousBankRows && ! $indicator;
             $row['source_targets'] = $row['targets'];
             $row['active_targets'] = [];
             $row['target_origins'] = [];

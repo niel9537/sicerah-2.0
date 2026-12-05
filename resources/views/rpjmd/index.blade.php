@@ -14,7 +14,7 @@
         <form method="GET" action="{{ route('rpjmd.index') }}" onchange="if (event.target.tagName === 'SELECT') this.requestSubmit();" class="flex flex-wrap items-center gap-3">
             <select name="jenis" aria-label="Jenis indikator" class="select sm:w-auto">
                 <option value="">Semua jenis</option>
-                @foreach(['IKD','IKK','IKU'] as $jenis)
+                @foreach(['IKD','IKK','IKU','MAKRO'] as $jenis)
                     <option value="{{ $jenis }}" @selected(($filters['jenis'] ?? '') === $jenis)>{{ $jenis }}</option>
                 @endforeach
             </select>
@@ -80,12 +80,11 @@
                             </td>
                             @foreach(range(2025,2030) as $year)
                                 <td class="whitespace-nowrap font-bold text-slate-800">
-                                    {{ ($item->targets[$year] ?? '') !== '' ? $item->targets[$year] : '—' }}
+                                    {{ $item->targets[$year] ?? '—' }}
                                 </td>
                             @endforeach
                             <td class="text-xs text-slate-500 max-w-xs">
-                                <span class="font-medium text-slate-700">{{ $item->file }}</span>
-                                @if($item->baris)<span class="block text-[11px] text-slate-400">Baris {{ $item->baris }}</span>@endif
+                                <span class="font-medium text-slate-700">{{ $item->dokumen ?? 'RPJMD' }}</span>
                                 @if($item->keterangan)<span class="block text-[11px] text-slate-400 mt-0.5">{{ $item->keterangan }}</span>@endif
                             </td>
                         </tr>

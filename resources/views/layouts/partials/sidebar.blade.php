@@ -15,6 +15,7 @@
                 ['label' => 'LKPJ',              'route' => 'lkpj.index',       'icon' => 'book',       'roles' => ['operator_opd', 'admin_bappeda', 'super_admin']],
                 ['label' => 'eMonev ProSN Tahun 2026', 'route' => 'prosn.index', 'icon' => 'chart'],
                 ['label' => 'Realisasi Kinerja', 'route' => 'realisasi.index',  'icon' => 'chart'],
+                ['label' => 'SI PINTAR — Analisis Kinerja', 'route' => 'kinerja.analisis', 'icon' => 'chart'],
                 ['label' => 'Form 81 (E60)',     'route' => 'form81.index',     'icon' => 'document'],
                 ['label' => 'WebGIS Publik',     'route' => 'webgis.index',     'icon' => 'map'],
             ],
@@ -23,7 +24,7 @@
             'label' => 'RPJMD & Indikator',
             'roles' => ['super_admin', 'admin_bappeda'],
             'items' => [
-                ['label' => 'Indikator RPJMD',         'route' => 'rpjmd.index',            'icon' => 'book'],
+                ['label' => 'Bank Data IKD', 'route' => 'indikator.index',     'icon' => 'book'],
                 ['label' => 'Kelola WebGIS',            'route' => 'webgis.admin.index',     'icon' => 'map'],
                 ['label' => 'Pendidikan Kecamatan',     'route' => 'webgis.education.index', 'icon' => 'book'],
             ],
@@ -46,7 +47,9 @@
             'roles' => ['super_admin'],
             'items' => [
                 ['label' => 'Kelola Publikasi', 'route' => 'cms.publications.index', 'icon' => 'document'],
+                ['label' => 'Data PASADA', 'route' => 'cms.pasada.index', 'icon' => 'chart'],
                 ['label' => 'Kelola RPJMD', 'route' => 'cms.rpjmd.edit', 'icon' => 'book'],
+                ['label' => 'Kelola Data Pilot', 'route' => 'cms.pilot.index', 'icon' => 'layers'],
             ],
         ],
         [

@@ -10,8 +10,13 @@ class RpjmdContentController extends Controller
 {
     public function indicator(\App\Models\Indikator $indikator)
     {
-        $indikator->load('targets');
-        $sources = \App\Models\RpjmdIndicatorSource::where('indikator_id', $indikator->id)->orderBy('file')->orderBy('baris')->get();
+        if ($indikator->diarsipkan && $indikator->indikator_induk_id) {
+            return redirect()->route('publik.rpjmd.indikator', $indikator->indikator_induk_id);
+        }
+        $indikator->load(['targets' => fn ($query) => $query->tahunan()]);
+        $sources = $indikator->identitas_katalog
+            ? collect()
+            : \App\Models\RpjmdIndicatorSource::where('indikator_id', $indikator->id)->orderBy('file')->orderBy('baris')->get();
         return view('rpjmd.indicator', compact('indikator', 'sources'));
     }
 

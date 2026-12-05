@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\EvaluasiRenja;
+use App\Models\Indikator;
 use App\Models\Lkpj;
 use App\Models\RealisasiTriwulanan;
 use App\Models\RpjmdIndicatorSource;
@@ -49,6 +50,22 @@ class DashboardController extends Controller
         $macroHighlights = $ikuSources->map(
             fn (RpjmdIndicatorSource $src) => $indicatorData->presentRpjmd($src, range(2024, 2030), $tahun)
         )->values();
+        if (Indikator::catalogReady()) {
+            $stats['total_rpjmd'] = Indikator::aktif()->count();
+            $stats['ikd'] = Indikator::aktif()->katalogBankData()->count();
+            $stats['iku'] = Indikator::aktif()->ikuDaerah()->count();
+            $stats['ikk'] = Indikator::aktif()->katalogBankData()->ikk()->count();
+            $indicatorOverview = [
+                'total' => $stats['total_rpjmd'],
+                'daerah' => Indikator::aktif()->where('lingkup', 'daerah')->count(),
+                'opd' => Indikator::aktif()->where('lingkup', 'opd')->count(),
+                'groups' => Indikator::aktif()->whereNotNull('aspek')->groupBy('aspek')
+                    ->selectRaw('aspek, count(*) as aggregate')->orderByDesc('aggregate')->pluck('aggregate', 'aspek'),
+            ];
+            $macroHighlights = Indikator::aktif()->ikuDaerah()
+                ->with(['targets', 'realisasis', 'opd'])->orderBy('urutan')->get()
+                ->map(fn ($item) => $indicatorData->present($item, range(2023, 2030), $tahun));
+        }
 
         // Progress pengisian: berapa sub kegiatan yg sudah punya realisasi TW berjalan
         $totalSub    = SubKegiatan::count();

@@ -4,7 +4,7 @@
 @section('subtitle', Str::limit($indikator->nama, 80))
 
 @section('content')
-    <x-ui.breadcrumb :items="['Indikator' => route('indikator.index', ['jenis' => $indikator->jenis]), Str::limit($indikator->nama, 40) => '']" />
+    <x-ui.breadcrumb :items="['Indikator' => route('indikator.index', ['jenis' => $indikator->kategori_utama, 'lingkup' => $indikator->lingkup] + ($indikator->diarsipkan ? ['arsip' => 1] : [])), Str::limit($indikator->nama, 40) => '']" />
 
     {{-- Header info --}}
     <x-ui.card class="mb-4">
@@ -12,11 +12,14 @@
             <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 text-sm flex-1">
                 <div>
                     <p class="text-xs text-slate-500">Jenis</p>
-                    <p><span class="badge-maroon">{{ $indikator->jenis }}</span></p>
+                    <p><span class="badge-maroon">{{ $indikator->kategori_utama }}</span></p>
+                    @if($indikator->baris_bank_rpjmd)
+                        <p class="mt-1 text-xs text-slate-600">{{ $indikator->kode_tampilan }} · {{ Str::headline(Str::lower($indikator->aspek ?? '')) }}</p>
+                    @endif
                 </div>
                 <div>
                     <p class="text-xs text-slate-500">OPD Pengampu</p>
-                    <p class="font-medium">{{ $indikator->opd?->nama ?? '— Tidak terikat OPD —' }}</p>
+                    <p class="font-medium">{{ $indikator->perangkat_daerah ?? 'Daerah' }}</p>
                 </div>
                 <div>
                     <p class="text-xs text-slate-500">Satuan</p>
@@ -24,7 +27,7 @@
                 </div>
                 <div>
                     <p class="text-xs text-slate-500">Sumber Data</p>
-                    <p class="font-medium">{{ $indikator->sumber_data ?? '-' }}</p>
+                    <p class="font-medium">{{ $indikator->dokumen_sumber }}</p>
                 </div>
             </div>
 
@@ -56,129 +59,84 @@
         </x-ui.card>
     @endif
 
-    {{-- Tabel input --}}
-    <x-ui.card title="Input Target & Realisasi Triwulanan"
-               subtitle="Semua tahun {{ reset($rentangTahun) }}–{{ end($rentangTahun) }} tersedia. Kosongkan nilai lalu simpan untuk menghapus.">
-        <div class="overflow-x-auto -mx-6 sm:mx-0 sm:rounded-xl border border-slate-100">
+    <x-ui.card title="Target dan Realisasi">
+        @if($indikator->diarsipkan)
+            <p class="mb-4 text-sm text-slate-600">
+                Arsip indikator. Nilai historis tersedia untuk penelusuran.
+                @if($indikator->indikator_induk_id)
+                    <a class="font-semibold text-maroon-700 underline" href="{{ route('indikator.kelola', $indikator->indikator_induk_id) }}">Buka indikator aktif</a>
+                @endif
+            </p>
+        @endif
+        <div class="overflow-x-auto">
             <table class="table-modern min-w-full">
-                <thead>
-                    <tr>
-                        <th class="whitespace-nowrap w-28">Tahun</th>
-                        <th class="whitespace-nowrap">Target</th>
-                        <th class="whitespace-nowrap">Realisasi TW I</th>
-                        <th class="whitespace-nowrap">Realisasi TW II</th>
-                        <th class="whitespace-nowrap">Realisasi TW III</th>
-                        <th class="whitespace-nowrap">Realisasi TW IV</th>
-                        <th class="whitespace-nowrap w-32">Capaian TW IV</th>
-                    </tr>
-                </thead>
+                <thead><tr>
+                    <th>Tahun</th>
+                    @foreach(['Tahunan', 'TW I', 'TW II', 'TW III', 'TW IV'] as $periode)
+                        <th class="whitespace-nowrap">{{ $periode }}</th>
+                    @endforeach
+                    <th class="whitespace-nowrap">Capaian terpilih</th>
+                </tr></thead>
                 <tbody>
                     @foreach($rentangTahun as $tahun)
-                        @php
-                            $target    = $baris[$tahun]['target'];
-                            $realisasi = $baris[$tahun]['realisasi'];
-
-                            $parser = app(\App\Services\IndicatorValueParser::class);
-                            $targetRaw = $target?->getRawOriginal('target');
-                            $targetParsed = $parser->parse($targetRaw);
-                            $targetVal = $targetParsed['graph'];
-
-                            $realisasiRaw = null;
-                            foreach ([4,3,2,1] as $tw) {
-                                $val = isset($realisasi[$tw]) ? $realisasi[$tw]->getRawOriginal('realisasi') : null;
-                                if ($val !== null && trim((string) $val) !== '') {
-                                    $realisasiRaw = $val;
-                                    break;
-                                }
-                            }
-                            $realisasiParsed = $parser->parse($realisasiRaw);
-                            $realTerakhir = $realisasiParsed['graph'];
-
-                            $capaian = ($targetVal !== null && $targetVal > 0 && $realTerakhir !== null)
-                                ? round($realTerakhir / $targetVal * 100, 1)
-                                : null;
-
-                            // Ada isinya tapi bukan angka? beda kasusnya dengan "belum diisi sama sekali".
-                            $capaianBukanAngka = ($realisasiRaw !== null && $realTerakhir === null)
-                                || ($targetRaw !== null && trim((string) $targetRaw) !== '' && $targetVal === null);
-                        @endphp
                         <tr class="align-top">
-                            {{-- Kolom Tahun --}}
-                            <td class="pt-4">
-                                <span class="font-semibold text-slate-800 block">{{ $tahun }}</span>
-                                <x-ui.updated-badge :at="$baris[$tahun]['updated_at']" variant="text" label="" emptyText="Belum diisi" :icon="false" class="mt-1" />
+                            <td class="pt-4 font-semibold">
+                                {{ $tahun }}
+                                <x-ui.updated-badge :at="$baris[$tahun]['updated_at']" variant="text" label="" emptyText="Belum diisi" :icon="false" />
                             </td>
-
-                            {{-- Kolom Target --}}
-                            <td>
-                                <form method="POST" action="{{ route('indikator.target.simpan', ['indikator' => $indikator->id, 'tahun' => $tahun]) }}"
-                                      class="flex items-center gap-1">
-                                    @csrf
-                                    <input type="text" inputmode="text" name="target"
-                                           value="{{ old('target', $targetRaw) }}"
-                                           class="input !py-1.5 !text-xs w-28" placeholder="—">
-                                    <button type="submit" class="btn-primary btn-sm !px-2" title="Simpan target">
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
-                                        </svg>
-                                    </button>
-                                </form>
-                            </td>
-
-                            {{-- 4 kolom Realisasi Triwulan --}}
-                            @foreach([1, 2, 3, 4] as $tw)
-                                @php $r = $realisasi[$tw] ?? null; @endphp
-                                <td>
-                                    <form method="POST" action="{{ route('indikator.realisasi.simpan', ['indikator' => $indikator->id, 'tahun' => $tahun, 'triwulan' => $tw]) }}"
-                                          class="space-y-1">
-                                        @csrf
-                                        <div class="flex items-center gap-1">
-                                            <input type="text" inputmode="text" name="realisasi"
-                                                   value="{{ old('realisasi', $r?->getRawOriginal('realisasi') ?? '') }}"
-                                                   class="input !py-1.5 !text-xs w-24" placeholder="—">
-                                            <button type="submit" class="btn-primary btn-sm !px-2" title="Simpan TW {{ ['I','II','III','IV'][$tw-1] }}">
-                                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
-                                                </svg>
-                                            </button>
-                                        </div>
-                                        <select name="status" class="select !py-1 !text-[10px] !pr-6">
-                                            <option value="draft" @selected(($r->status ?? 'draft') === 'draft')>Draft</option>
-                                            <option value="diajukan" @selected(($r->status ?? '') === 'diajukan')>Diajukan</option>
-                                            <option value="diverifikasi" @selected(($r->status ?? '') === 'diverifikasi')>Diverifikasi</option>
-                                            <option value="ditolak" @selected(($r->status ?? '') === 'ditolak')>Ditolak</option>
-                                        </select>
-                                        @if($r?->updated_at)
-                                            <x-ui.updated-badge :at="$r->updated_at" variant="text" label="" :icon="false" />
+                            @foreach(['Tahunan', 'TW I', 'TW II', 'TW III', 'TW IV'] as $tw => $periode)
+                                @php
+                                    $target = $baris[$tahun]['target']->get($tw)?->target;
+                                    $realisasi = $baris[$tahun]['realisasi']->get($tw);
+                                    $label = $tw ? $periode : 'Final tahunan';
+                                @endphp
+                                <td class="min-w-40">
+                                    @if($indikator->diarsipkan)
+                                        <div class="text-xs">Target {{ $target ?? '—' }}</div>
+                                        <div class="text-xs">Realisasi {{ $realisasi?->realisasi ?? '—' }}</div>
+                                    @else
+                                        @if($tw === 0 || $dukunganTargetTw)
+                                            <form method="POST" action="{{ $tw
+                                                ? route('indikator.target.triwulan', [$indikator, $tahun, $tw])
+                                                : route('indikator.target.simpan', [$indikator, $tahun]) }}" class="mb-2">
+                                                @csrf
+                                                <label class="block text-xs font-medium">Target
+                                                    <input type="text" name="target" maxlength="100" value="{{ $target }}" placeholder="—"
+                                                        aria-label="Target {{ $periode }} {{ $tahun }}" class="input !py-1 !text-xs w-28">
+                                                </label>
+                                                <button type="submit" class="btn-secondary btn-sm mt-1" aria-label="Simpan target {{ $periode }} {{ $tahun }}">Simpan target</button>
+                                            </form>
                                         @endif
-                                    </form>
+                                        <form method="POST" action="{{ route('indikator.realisasi.simpan', [$indikator, $tahun, $tw]) }}" class="space-y-1">
+                                            @csrf
+                                            <label class="block text-xs font-medium">Realisasi
+                                                <input type="text" name="realisasi" maxlength="100" value="{{ $realisasi?->realisasi }}" placeholder="—"
+                                                    aria-label="Realisasi {{ $label }} {{ $tahun }}" class="input !py-1 !text-xs w-28">
+                                            </label>
+                                            <select name="status" aria-label="Status {{ $label }} {{ $tahun }}" class="select !py-1 !text-xs">
+                                                <option value="">Belum diperiksa</option>
+                                                @foreach(['draft' => 'Draf', 'diajukan' => 'Diajukan', 'diverifikasi' => 'Diverifikasi', 'ditolak' => 'Ditolak'] as $status => $caption)
+                                                    <option value="{{ $status }}" @selected($realisasi?->status === $status)>{{ $caption }}</option>
+                                                @endforeach
+                                            </select>
+                                            <button type="submit" class="btn-primary btn-sm block" aria-label="Simpan realisasi {{ $label }} {{ $tahun }}">Simpan realisasi</button>
+                                        </form>
+                                    @endif
                                 </td>
                             @endforeach
-
-                            {{-- Kolom Capaian --}}
-                            <td class="pt-4">
-                                @if($capaian !== null)
-                                    <span class="badge-{{ $capaian >= 100 ? 'success' : ($capaian >= 50 ? 'warning' : 'danger') }}">
-                                        {{ number_format($capaian, 1) }}%
-                                    </span>
-                                @elseif($capaianBukanAngka)
-                                    <span class="text-xs text-amber-600" title="Target atau realisasi berisi teks, bukan angka">Nilai teks</span>
-                                @else
-                                    <span class="text-xs text-slate-400">—</span>
-                                @endif
+                            <td class="text-xs whitespace-nowrap">
+                                <strong>{{ $points[$tahun]['actual_raw'] ?? '—' }}</strong>
+                                @if($points[$tahun]['actual_period'])<span class="block text-slate-500">{{ $points[$tahun]['actual_period'] }}</span>@endif
+                                @if($grafikCapaian[$tahun] !== null)<span class="block text-slate-500">{{ number_format($grafikCapaian[$tahun], 1, ',', '.') }}% dari target tahunan</span>@endif
                             </td>
                         </tr>
                     @endforeach
                 </tbody>
             </table>
         </div>
-
-        <p class="text-xs text-slate-400 mt-3">
-            Nilai realisasi bersifat <strong>kumulatif</strong> sepanjang tahun. Nilai rentang digambar memakai titik tengah, sedangkan teks biasa tetap tampil di tabel tanpa dipaksa menjadi nol.
-            Capaian dihitung dari realisasi triwulan terakhir yang tercatat dibagi target tahun tersebut.
-            Tanda <span class="inline-flex items-center gap-1"><svg class="w-3 h-3 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg> waktu</span> di tiap baris/sel menunjukkan kapan nilai itu terakhir disimpan.
-        </p>
+        <p class="text-xs text-slate-500 mt-3">Realisasi final tahunan dipakai jika tersedia. Jika belum ada, sistem memilih triwulan terakhir yang terisi. Kosongkan nilai lalu simpan untuk menghapus nilai pada periode tersebut.</p>
     </x-ui.card>
+
 
     @if($adaDataGrafik)
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>

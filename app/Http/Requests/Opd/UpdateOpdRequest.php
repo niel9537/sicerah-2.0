@@ -17,7 +17,7 @@ class UpdateOpdRequest extends FormRequest
         $id = $this->route('opd')->id ?? $this->route('opd');
 
         return [
-            'kode'    => ['nullable', 'string', 'max:20', Rule::unique('opd', 'kode')->ignore($id)],
+            'kode'    => ['nullable', 'string', 'max:40', Rule::unique('opd', 'kode')->ignore($id)],
             'nama'    => 'required|string|max:255',
             'alamat'  => 'nullable|string',
             'telepon' => 'nullable|string|max:30',

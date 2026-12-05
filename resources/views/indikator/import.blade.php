@@ -1,10 +1,10 @@
 @extends('layouts.app')
 
 @section('title', 'Impor Data Indikator')
-@section('subtitle', 'Sinkronisasi Bank Data dan pembaruan capaian')
+@section('subtitle', 'Pembaruan target dan realisasi')
 
 @section('content')
-    <x-ui.breadcrumb :items="['Indikator' => route('indikator.index', ['jenis' => $jenis]), 'Impor Excel' => '']" />
+    <x-ui.breadcrumb :items="['Indikator' => route('indikator.index', ['jenis' => $jenis, 'lingkup' => $lingkup]), 'Impor Excel' => '']" />
 
     @if(session('import_hasil'))
         @php $hasil = session('import_hasil'); @endphp
@@ -18,7 +18,8 @@
         </x-ui.card>
     @endif
 
-    <x-ui.card title="Sinkronkan Bank Data.xlsx" subtitle="Mengambil tepat 119 baris yang kolom ASPEK-nya terisi. Bagian IKK tidak diproses." class="mb-4">
+    @unless($katalogTerpadu)
+    <x-ui.card title="Sinkronkan Bank Data" class="mb-4">
         <form method="POST" action="{{ route('indikator.import.bank-data') }}" enctype="multipart/form-data" class="grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-3 items-end">
             @csrf
             <div>
@@ -30,14 +31,19 @@
         </form>
         <p class="text-xs text-slate-500 mt-3">Capaian 2020–2024 disimpan sebagai realisasi TW IV. Target 2025–2030 disimpan sebagai target tahunan. Nilai angka, desimal koma/titik, rentang, dan teks tetap dipertahankan sesuai sumber.</p>
     </x-ui.card>
+    @endunless
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <x-ui.card title="Unduh Template Capaian" subtitle="Untuk pembaruan target dan realisasi per indikator">
-            <form method="GET" action="{{ route('indikator.import.template') }}" class="space-y-3">
-                <select name="jenis" class="select w-full">
-                    @foreach(['IKU' => 'Indikator Kinerja Utama', 'IKK' => 'Indikator Kinerja Kunci', 'IKD' => 'Indikator Kinerja Daerah'] as $code => $label)
+            <form method="GET" action="{{ route('indikator.import.template') }}" x-data="{ jenis: '{{ $jenis }}' }" class="space-y-3">
+                <select name="jenis" x-model="jenis" class="select w-full">
+                    @foreach(['IKU' => 'Indikator Kinerja Utama', 'IKK' => 'Indikator Kinerja Kunci', 'IKD' => 'Indikator Kinerja Daerah', 'MAKRO' => 'Indikator Makro'] as $code => $label)
                         <option value="{{ $code }}" @selected($jenis === $code)>{{ $code }} — {{ $label }}</option>
                     @endforeach
+                </select>
+                <select name="lingkup" aria-label="Lingkup IKU" x-show="jenis === 'IKU'" class="select w-full">
+                    <option value="daerah" @selected($lingkup === 'daerah')>IKU Daerah</option>
+                    <option value="opd" @selected($lingkup === 'opd')>IKU OPD</option>
                 </select>
                 <select name="tahun" class="select w-full">
                     @foreach(range(2020, 2030) as $y)<option value="{{ $y }}" @selected($y == now()->year)>{{ $y }}</option>@endforeach
@@ -56,12 +62,7 @@
         </x-ui.card>
     </div>
 
-    <x-ui.card title="Format Template Capaian" subtitle="Nama header boleh berurutan bebas, tetapi harus sama" class="mt-4">
-        <div class="overflow-x-auto -mx-6 sm:mx-0 sm:rounded-xl border border-slate-100">
-            <table class="table-modern min-w-[900px] text-xs">
-                <thead><tr><th>ID</th><th>Jenis</th><th>Indikator</th><th>Satuan</th><th>Tahun</th><th>Target</th><th>Realisasi TW1</th><th>Realisasi TW2</th><th>Realisasi TW3</th><th>Realisasi TW4</th></tr></thead>
-                <tbody><tr><td>64</td><td>IKD</td><td>Usia Harapan Hidup</td><td>Tahun</td><td>2026</td><td>72,49–72,67</td><td>—</td><td>—</td><td>—</td><td>72,55</td></tr></tbody>
-            </table>
-        </div>
+    <x-ui.card title="Pengisian templat" class="mt-4">
+        <p class="text-sm text-slate-600">Pertahankan ID indikator dan kepala kolom dari templat. Isi Target untuk target tahunan, Target TW1–TW4 dan Realisasi TW1–TW4 untuk data triwulanan, serta Realisasi Final jika capaian tahunan sudah ditetapkan.</p>
     </x-ui.card>
 @endsection

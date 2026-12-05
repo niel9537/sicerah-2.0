@@ -14,7 +14,7 @@ class StoreOpdRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'kode'    => 'nullable|string|max:20|unique:opd,kode',
+            'kode'    => 'nullable|string|max:40|unique:opd,kode',
             'nama'    => 'required|string|max:255',
             'alamat'  => 'nullable|string',
             'telepon' => 'nullable|string|max:30',

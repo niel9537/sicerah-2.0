@@ -1,8 +1,8 @@
 @php
-    $performance = request()->routeIs('indikator.publik', 'publik.iku-opd');
+    $performance = request()->routeIs('indikator.publik', 'publik.iku-opd', 'kinerja.analisis');
     $menuGroups = [
         ['label' => 'Struktur Hierarki', 'icon' => 'structure', 'active' => request()->routeIs('publik.struktur'), 'links' => [['Struktur Hierarki', route('publik.struktur')]]],
-        ['label' => 'Kinerja', 'icon' => 'chart', 'active' => $performance, 'links' => [['IKD', route('indikator.publik', ['jenis' => 'IKD'])], ['IKU Daerah', route('indikator.publik', ['jenis' => 'IKU'])], ['IKU OPD', route('publik.iku-opd')], ['IKK', route('indikator.publik', ['jenis' => 'IKK'])]]],
+        ['label' => 'Kinerja', 'icon' => 'chart', 'active' => $performance, 'links' => [['Bank Data IKD', route('indikator.publik', ['jenis' => 'IKD'])], ['IKU Daerah', route('indikator.publik', ['jenis' => 'IKU'])], ['IKU OPD', route('publik.iku-opd')], ['Makro', route('indikator.publik', ['jenis' => 'MAKRO'])], ['SI PINTAR — Analisis Kinerja', route('kinerja.analisis')]]],
         ['label' => 'Spasial', 'icon' => 'map', 'active' => request()->routeIs('webgis.*'), 'links' => [['Peta WebGIS', route('webgis.index')]]],
         ['label' => 'JDIH', 'icon' => 'law', 'active' => request()->routeIs('jdih.*'), 'links' => [['Dokumen Hukum', route('jdih.index')]]],
     ];
@@ -10,7 +10,13 @@
 <header class="portal-header" x-data="{ mobile: false }">
     <div class="portal-masthead">
         <a class="portal-brand" href="{{ route('landing') }}"><img src="{{ asset('images/logo.png') }}" alt="Lambang Kabupaten Nias Barat"><span><strong>BAPPELITBANGDA</strong><b>Kabupaten Nias Barat</b></span></a>
-        <div class="portal-identity"><span>Badan Perencanaan Pembangunan,<br>Penelitian dan Pengembangan Daerah</span></div><a class="portal-sicerah logo-shimmer-wrapper" href="{{ route('landing') }}"><img src="{{ asset('images/logo-sicerah.png') }}" alt="SICERAH"></a>
+        <div class="portal-identity"><span>Badan Perencanaan Pembangunan,<br>Penelitian dan Pengembangan Daerah</span></div>
+        <div class="portal-logo-pair">
+            <a class="portal-sicerah logo-shimmer-wrapper" href="{{ route('landing') }}">
+                <img src="{{ asset('images/logo-sicerah.png') }}" alt="SICERAH">
+            </a>
+            <img class="portal-cerah-bersinar" src="{{ asset('images/logo-cerah-bersinar.png') }}" alt="Cerah Bersinar">
+        </div>
         <form class="portal-search" action="{{ route('indikator.publik') }}" method="get" role="search">
             <label for="portal-search" class="sr-only">Cari indikator</label>
             <input id="portal-search" name="q" type="search" placeholder="Cari informasi..." value="{{ request('q') }}">
@@ -31,13 +37,16 @@
             </div>
             @endforeach
             <div class="portal-nav-group" x-data="{ open: false, dataOpen: false }" @click.outside="open = false; dataOpen = false" @keydown.escape.window="open = false; dataOpen = false">
-                <button type="button" class="portal-nav-item {{ request()->routeIs('publik.publikasi*', 'bps.*', 'publik.rpjmd', 'konvergensi.index') ? 'is-active' : '' }}" @click="open = !open; if (!open) dataOpen = false" :aria-expanded="open" aria-controls="portal-publications-menu">@include('layouts.partials.public-icon', ['icon' => 'publication'])<span>Publikasi</span></button>
+                <button type="button" class="portal-nav-item {{ request()->routeIs('publik.publikasi*', 'publik.sinkronisasi', 'bps.*', 'pasada.*', 'publik.rpjmd', 'konvergensi.index', 'pilot.public.*') ? 'is-active' : '' }}" @click="open = !open; if (!open) dataOpen = false" :aria-expanded="open" aria-controls="portal-publications-menu">@include('layouts.partials.public-icon', ['icon' => 'publication'])<span>Publikasi</span></button>
                 <div id="portal-publications-menu" class="portal-dropdown" x-show="open" x-cloak x-transition>
                     <a href="{{ route('publik.publikasi') }}" @if(request()->routeIs('publik.publikasi*')) aria-current="page" @endif><span class="portal-menu-dot" aria-hidden="true"></span>Publikasi &amp; Berita</a>
+                    <a href="{{ route('pilot.public.index') }}" @if(request()->routeIs('pilot.public.*')) aria-current="page" @endif><span class="portal-menu-dot" aria-hidden="true"></span>Data Pilot Pembangunan</a>
+                    <a href="{{ route('publik.sinkronisasi') }}" @if(request()->routeIs('publik.sinkronisasi')) aria-current="page" @endif><span class="portal-menu-dot" aria-hidden="true"></span>Sinkronisasi Pembangunan</a>
                     <a href="{{ route('konvergensi.index') }}" @if(request()->routeIs('konvergensi.index')) aria-current="page" @endif><span class="portal-menu-dot" aria-hidden="true"></span>Konvergensi Stunting</a>
                     <button type="button" class="portal-dropdown-toggle" @click="dataOpen = !dataOpen" :aria-expanded="dataOpen" aria-controls="portal-publications-data"><span class="portal-menu-dot" aria-hidden="true"></span>Data <span class="portal-chevron" :class="{ 'rotated': dataOpen }" aria-hidden="true">&#8964;</span></button>
                     <div id="portal-publications-data" class="portal-nested-links" x-show="dataOpen" x-cloak x-transition>
                         <a href="{{ route('bps.index') }}" @if(request()->routeIs('bps.*')) aria-current="page" @endif><span class="portal-menu-dot" aria-hidden="true"></span>Data BPS</a>
+                        <a href="{{ route('pasada.index') }}" @if(request()->routeIs('pasada.*')) aria-current="page" @endif><span class="portal-menu-dot" aria-hidden="true"></span>Data PASADA</a>
                         <a href="{{ route('publik.rpjmd') }}" @if(request()->routeIs('publik.rpjmd')) aria-current="page" @endif><span class="portal-menu-dot" aria-hidden="true"></span>RPJMD</a>
                     </div>
                 </div>

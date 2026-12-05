@@ -2,65 +2,35 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\EvaluasiRenja;
 use App\Models\Indikator;
 use App\Models\JdihDokumen;
-use App\Models\Lkpj;
 use App\Models\Opd;
+use App\Models\Publication;
 use App\Models\RealisasiTriwulanan;
 use App\Models\RpjmdIndicatorSource;
 use App\Models\SubKegiatan;
 use App\Services\IndicatorDataService;
 use App\Services\BpsService;
+use App\Services\PasadaService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
 class LandingController extends Controller
 {
-    public function index(Request $request, IndicatorDataService $indicatorData, BpsService $bps): View
+    public function index(Request $request, IndicatorDataService $indicatorData, BpsService $bps, PasadaService $pasada): View
     {
-        $tahunRange = range(2024, 2030);
-        $tahun = (int) $request->integer('tahun', min(max((int) now()->year, 2024), 2030));
+        $tahunRange = range(2023, 2030);
+        $tahun = (int) $request->integer('tahun', min(max((int) now()->year, 2023), 2030));
         if (! in_array($tahun, $tahunRange, true)) {
-            $tahun = min(max((int) now()->year, 2024), 2030);
+            $tahun = min(max((int) now()->year, 2023), 2030);
         }
 
-        // Ambil seluruh 1.065 indikator resmi dari dokumen RPJMD 2025–2030
-        $sources = RpjmdIndicatorSource::with([
-            'indikator.realisasis' => fn ($query) => $query->whereBetween('tahun', [2024, 2030]),
-        ])
-            ->orderBy('file')
-            ->orderBy('baris')
-            ->get();
-
-        $indikatorRpjmd = $sources
-            ->map(fn (RpjmdIndicatorSource $source) => $indicatorData->presentRpjmd($source, $tahunRange, $tahun))
-            ->values();
-
-        $indikatorDaerah = $indikatorRpjmd;
-        $capaianIku = $indikatorRpjmd->where('jenis', 'IKU')->values();
-        $indikatorMakro = $capaianIku;
-        $aspek = $sources->whereNotNull('kelompok')->groupBy('kelompok')->map->count();
-        $opdRpjmdList = $sources->whereNotNull('perangkat_daerah')->pluck('perangkat_daerah')->unique()->sort()->values();
-
-        $counts = [
-            'total_rpjmd' => $sources->count(),
-            'iku'         => $sources->where('jenis', 'IKU')->count(),
-            'ikk'         => $sources->where('jenis', 'IKK')->count(),
-            'ikd'         => $sources->where('jenis', 'IKD')->count(),
-            'daerah'      => $sources->whereNull('perangkat_daerah')->count(),
-            'makro'       => $capaianIku->count(),
-            'aspek'       => $aspek->count(),
-            'opd'         => $opdRpjmdList->count(),
-            'subkegiatan' => SubKegiatan::count(),
-            'lkpj'        => Lkpj::where('tahun', $tahun)->count(),
-            'evaluasi'    => EvaluasiRenja::whereHas('periode', fn ($query) => $query->where('tahun', $tahun))->count(),
-            'jdih'        => JdihDokumen::published()->count(),
-        ];
+        $indikatorDaerah = $this->indikatorBeranda($indicatorData, $tahunRange, $tahun);
 
         $kinerja = $this->kinerjaDaerah($tahun);
         $tren = $this->trenKumulatif($tahun, $kinerja['total_pagu']);
-        $ringkasanMakro = $this->buildRingkasanMakro($tahun);
+        $ringkasanMakro = $this->buildRingkasanMakro($indikatorDaerah, $tahun);
 
         $jdihTerbaru = JdihDokumen::published()
             ->orderByDesc('tahun')
@@ -69,7 +39,7 @@ class LandingController extends Controller
             ->get();
 
         $opdList = Opd::whereNotNull('nama')->orderBy('nama')->get();
-        $terakhirDiperbarui = collect($indikatorRpjmd)
+        $terakhirDiperbarui = $indikatorDaerah
             ->flatMap(fn (array $item) => collect($item['points'])->pluck('updated_at'))
             ->merge($kinerja['timestamps'])
             ->filter()
@@ -78,7 +48,9 @@ class LandingController extends Controller
 
         unset($kinerja['timestamps']);
 
-        $carouselPublications = \App\Models\Publication::forCarousel()->get();
+        $carouselPublications = Publication::forCarousel()->get();
+        $latestNews = Publication::published()->where('kategori', 'Berita')
+            ->orderByDesc('published_at')->orderByDesc('id')->first();
 
         $bpsPublications = [];
         $bpsPublicationsUnavailable = false;
@@ -89,12 +61,40 @@ class LandingController extends Controller
             $bpsPublicationsUnavailable = true;
         }
 
+        $pasadaPublications = $pasada->catalog('publikasi');
+        $pasadaLocal = $pasada->catalog('nias-barat');
+        $pasadaItems = collect($pasadaPublications['data'] ?? []);
+        $pasadaLocalItems = $pasadaItems->where('region', 'nias-barat')
+            ->concat($pasadaLocal['data'] ?? [])->take(2);
+        $pasadaItems = $pasadaLocalItems->concat($pasadaItems->where('region', 'sumut')->take(4 - $pasadaLocalItems->count()));
+
         return view('landing', compact(
             'bpsPublications', 'bpsPublicationsUnavailable',
-            'carouselPublications', 'tahun', 'tahunRange', 'counts', 'aspek', 'indikatorDaerah', 'indikatorRpjmd',
-            'capaianIku', 'indikatorMakro', 'ringkasanMakro', 'opdRpjmdList', 'kinerja', 'tren',
+            'pasadaPublications', 'pasadaLocal', 'pasadaItems',
+            'carouselPublications', 'latestNews', 'tahun', 'tahunRange', 'indikatorDaerah',
+            'ringkasanMakro', 'kinerja', 'tren',
             'jdihTerbaru', 'opdList', 'terakhirDiperbarui'
         ));
+    }
+
+    private function indikatorBeranda(IndicatorDataService $data, array $years, int $year): Collection
+    {
+        if (Indikator::catalogReady()) {
+            return Indikator::aktif()
+                ->where(fn ($query) => $query->where('lingkup', 'daerah')->orWhere(fn ($q) => $q->whereNull('lingkup')->whereNull('opd_id')))
+                ->where(fn ($query) => $query->iku()->orWhere('is_makro', true))
+                ->with(['targets', 'realisasis', 'opd'])->orderBy('urutan')->orderBy('nama')->get()
+                ->map(function ($item) use ($data, $years, $year) {
+                    $record = $data->present($item, $years, $year);
+                    $record['jenis'] = $record['is_iku'] ? 'IKU' : 'MAKRO';
+
+                    return $record;
+                });
+        }
+
+        return RpjmdIndicatorSource::where('jenis', 'IKU')->whereNull('perangkat_daerah')
+            ->with('indikator.realisasis')->orderBy('baris')->get()->unique('indikator_id')->values()
+            ->map(fn ($item) => $data->presentRpjmd($item, $years, $year));
     }
 
     /** @return array<string,mixed> */
@@ -186,108 +186,39 @@ class LandingController extends Controller
     }
 
     /** @return array<string,array<string,mixed>> */
-    private function buildRingkasanMakro(int $tahun): array
+    private function buildRingkasanMakro(Collection $items, int $tahun): array
     {
-        $indicators = [
-            'ipm' => [
-                'nama' => 'Indeks Pembangunan Manusia (IPM)',
-                'label' => 'IPM',
-                'icon' => 'user',
-                'source' => RpjmdIndicatorSource::where('nama', 'LIKE', '%Pembangunan Manusia%')->where('jenis', 'IKU')->first()
-                    ?? RpjmdIndicatorSource::where('nama', 'LIKE', '%Pembangunan Manusia%')->first(),
-                'arah' => 'positif',
-            ],
-            'pertumbuhan_ekonomi' => [
-                'nama' => 'Laju Pertumbuhan Ekonomi',
-                'label' => 'Pertumbuhan Ekonomi',
-                'icon' => 'trending-up',
-                'source' => RpjmdIndicatorSource::where('nama', 'LIKE', '%Pertumbuhan Ekonomi%')->where('jenis', 'IKU')->first()
-                    ?? RpjmdIndicatorSource::where('nama', 'LIKE', '%Pertumbuhan Ekonomi%')->first(),
-                'arah' => 'positif',
-            ],
-            'rasio_gini' => [
-                'nama' => 'Rasio Gini',
-                'label' => 'Rasio Gini',
-                'icon' => 'scale',
-                'source' => RpjmdIndicatorSource::where('nama', 'LIKE', '%Gini%')->where('jenis', 'IKU')->first()
-                    ?? RpjmdIndicatorSource::where('nama', 'LIKE', '%Gini%')->first(),
-                'arah' => 'negatif', // Makin kecil makin baik
-            ],
-            'kemiskinan' => [
-                'nama' => 'Tingkat Kemiskinan',
-                'label' => 'Tingkat Kemiskinan',
-                'icon' => 'shield-alert',
-                'source' => RpjmdIndicatorSource::where('nama', 'LIKE', '%Kemiskinan%')->where('nama', 'NOT LIKE', '%Keparahan%')->first(),
-                'arah' => 'negatif', // Makin kecil makin baik
-            ],
-            'pengangguran' => [
-                'nama' => 'Tingkat Pengangguran Terbuka',
-                'label' => 'Pengangguran Terbuka',
-                'icon' => 'briefcase',
-                'source' => RpjmdIndicatorSource::where('nama', 'LIKE', '%Pengangguran%')->first(),
-                'arah' => 'negatif', // Makin kecil makin baik
-            ],
-        ];
+        return $items->where('is_makro', true)->map(function (array $item) use ($tahun) {
+            $point = $item['selected'];
+            $previous = collect($item['points'])->firstWhere('year', $tahun - 1);
+            $currentValue = $point['actual_graph'] ?? null;
+            $previousValue = $previous['actual_graph'] ?? null;
+            $delta = $currentValue !== null && $previousValue !== null
+                && ($point['actual_period'] ?? null) === ($previous['actual_period'] ?? null)
+                ? round($currentValue - $previousValue, 3)
+                : null;
+            $lowerIsBetter = $item['arah'] === 'negatif'
+                || preg_match('/kemiskinan|pengangguran|gini/i', $item['nama']);
 
-        $result = [];
-        foreach ($indicators as $key => $meta) {
-            $src = $meta['source'];
-            if (! $src) {
-                continue;
-            }
-
-            $targets = (array) ($src->targets ?? []);
-            $baseline = $src->baseline_2024;
-            $valRaw = $targets[(string) $tahun] ?? ($tahun === 2024 ? $baseline : ($targets['2025'] ?? $baseline));
-            $prevYear = $tahun - 1;
-            $prevRaw = $targets[(string) $prevYear] ?? ($prevYear === 2024 ? $baseline : null);
-
-            $valNum = (float) str_replace(['.', ','], ['', '.'], (string) $valRaw);
-            $prevNum = $prevRaw !== null ? (float) str_replace(['.', ','], ['', '.'], (string) $prevRaw) : null;
-
-            $delta = null;
-            $deltaFormatted = null;
-            $isGood = true;
-
-            if ($prevNum !== null && $prevNum > 0 && $valNum > 0) {
-                $delta = round($valNum - $prevNum, 3);
-                $sign = $delta >= 0 ? '+' : '';
-                $deltaFormatted = $sign . number_format($delta, ($key === 'rasio_gini' ? 3 : 2), ',', '.');
-                
-                // Cek arah capaian
-                if ($meta['arah'] === 'negatif') {
-                    $isGood = $delta <= 0; // Turun adalah capaian positif
-                } else {
-                    $isGood = $delta >= 0; // Naik adalah capaian positif
-                }
-            }
-
-            // Bangun deret tren sparkline 2024-2030
-            $sparkline = [];
-            if ($baseline) {
-                $sparkline[] = (float) str_replace(['.', ','], ['', '.'], (string) $baseline);
-            }
-            foreach (range(2025, 2030) as $y) {
-                if (isset($targets[(string) $y])) {
-                    $sparkline[] = (float) str_replace(['.', ','], ['', '.'], (string) $targets[(string) $y]);
-                }
-            }
-
-            $result[$key] = [
-                'id' => $src->id,
-                'nama' => $src->nama,
-                'label' => $meta['label'],
-                'icon' => $meta['icon'],
-                'satuan' => $src->satuan ?: '',
-                'nilai' => $valRaw ?: ($baseline ?: '—'),
-                'delta' => $deltaFormatted,
+            return [
+                'label' => $item['nama'],
+                'icon' => match (true) {
+                    str_contains($item['nama'], 'Pembangunan Manusia') => 'user',
+                    str_contains($item['nama'], 'Pertumbuhan Ekonomi') => 'trending-up',
+                    str_contains($item['nama'], 'Gini') => 'scale',
+                    str_contains($item['nama'], 'Kemiskinan') => 'shield-alert',
+                    default => 'diagram',
+                },
+                'satuan' => $item['satuan'],
+                'nilai' => $point['actual_raw'] ?? null,
+                'target' => $point['target_raw'] ?? null,
+                'target_triwulan' => $point['quarter_target_raw'] ?? null,
+                'periode' => $point['actual_period'] ?? null,
+                'delta' => $delta === null ? null : ($delta >= 0 ? '+' : '').number_format($delta, 3, ',', '.'),
                 'delta_raw' => $delta,
-                'is_good' => $isGood,
-                'arah' => $meta['arah'],
-                'sparkline' => $sparkline,
+                'is_good' => $delta === null || ($lowerIsBetter ? $delta <= 0 : $delta >= 0),
+                'sparkline' => collect($item['points'])->pluck('actual_graph')->filter(fn ($v) => $v !== null)->values()->all(),
             ];
-        }
-
-        return $result;
+        })->all();
     }
 }

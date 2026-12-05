@@ -46,6 +46,9 @@ class BankDataIndicatorImporter
      */
     public function import(string $path): array
     {
+        if (Indikator::catalogReady()) {
+            throw new \LogicException('Katalog indikator telah disatukan. Gunakan templat capaian atau perintah indikator:satukan.');
+        }
         $spreadsheet = IOFactory::load($path);
         $sheet = $spreadsheet->getSheetByName('Sheet1') ?? $spreadsheet->getActiveSheet();
         $rows = $sheet->rangeToArray('A1:P'.$sheet->getHighestDataRow(), null, true, true, false);
@@ -174,7 +177,7 @@ class BankDataIndicatorImporter
                             $summary['realisasi']++;
                         }
                     } else {
-                        $identity = ['indikator_id' => $indicator->id, 'tahun' => $year];
+                        $identity = ['indikator_id' => $indicator->id, 'tahun' => $year] + IndikatorTarget::periode();
 
                         if ($value === null) {
                             IndikatorTarget::where($identity)->delete();

@@ -1,11 +1,15 @@
+@php
+    $barisBank = isset($indikator) && $indikator->baris_bank_rpjmd;
+@endphp
 <div class="space-y-4">
     <div class="grid grid-cols-2 gap-4">
         <div>
             <label class="block text-sm font-medium text-slate-700 mb-1">Jenis <span class="text-red-500">*</span></label>
-            <select name="jenis" required class="select">
-                <option value="IKU" @selected(old('jenis', $indikator->jenis ?? $jenisDefault ?? 'IKU') === 'IKU')>IKU</option>
-                <option value="IKK" @selected(old('jenis', $indikator->jenis ?? '') === 'IKK')>IKK</option>
-                <option value="IKD" @selected(old('jenis', $indikator->jenis ?? '') === 'IKD')>IKD</option>
+            @if($barisBank)<input type="hidden" name="jenis" value="{{ $indikator->jenis }}">@endif
+            <select name="jenis" required class="select" @disabled($barisBank)>
+                @foreach(['IKU', 'IKK', 'IKD', 'MAKRO'] as $kategori)
+                    <option value="{{ $kategori }}" @selected(old('jenis', $indikator->kategori_utama ?? $jenisDefault ?? 'IKU') === $kategori)>{{ $kategori }}</option>
+                @endforeach
             </select>
         </div>
         <div>
@@ -20,7 +24,10 @@
     </div>
 
     <div>
-        <label class="block text-sm font-medium text-slate-700 mb-1">Aspek IKD</label>
+        <label class="block text-sm font-medium text-slate-700 mb-1">Aspek / Urusan</label>
+        @if($barisBank)
+            <p class="input bg-slate-50">{{ $indikator->aspek }}</p>
+        @else
         <select name="aspek" class="select">
             <option value="">— Belum ditentukan —</option>
             @foreach([
@@ -34,6 +41,7 @@
                 </option>
             @endforeach
         </select>
+        @endif
     </div>
 
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -54,10 +62,10 @@
     <div class="grid grid-cols-2 gap-4">
         <div>
             <label class="block text-sm font-medium text-slate-700 mb-1">OPD Pengampu</label>
-            <select name="opd_id" class="select">
+            <select name="opd_id" class="select" @disabled($barisBank)>
                 <option value="">— Tidak terikat OPD —</option>
                 @foreach($opdList as $o)
-                    <option value="{{ $o->id }}" @selected(old('opd_id', $indikator->opd_id ?? null) == $o->id)>{{ $o->nama }}</option>
+                    <option value="{{ $o->id }}" @selected(old('opd_id', $indikator->opd_id ?? null) == $o->id)>{{ Str::squish($o->nama) }}</option>
                 @endforeach
             </select>
         </div>
@@ -84,7 +92,11 @@
         </div>
         <div>
             <label class="block text-sm font-medium text-slate-700 mb-1">Sumber Data</label>
-            <input type="text" name="sumber_data" value="{{ old('sumber_data', $indikator->sumber_data ?? '') }}" class="input" placeholder="Cth: BPS, Dinas Pendidikan">
+            <select name="sumber_data" class="select" @disabled($barisBank)>
+                @foreach(['RPJMD', 'RENSTRA'] as $dokumen)
+                    <option value="{{ $dokumen }}" @selected(old('sumber_data', $indikator->dokumen_sumber ?? 'RPJMD') === $dokumen)>{{ $dokumen }}</option>
+                @endforeach
+            </select>
         </div>
     </div>
 

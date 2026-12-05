@@ -1,0 +1,1 @@
+<time datetime="{{ \Illuminate\Support\Carbon::createFromTimestamp($timestamp, 'Asia/Jakarta')->toIso8601String() }}">{{ \Illuminate\Support\Carbon::createFromTimestamp($timestamp, 'Asia/Jakarta')->format('d/m/Y H:i') }} WIB</time>

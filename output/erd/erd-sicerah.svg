@@ -1,0 +1,251 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2520" height="2670" viewBox="0 0 2520 2670"><rect width="100%" height="100%" fill="#f3f6fb"/>
+<text x="65" y="77.32" font-family="Arial,sans-serif" font-size="46" fill="#24344c" font-weight="700">SICERAH  |  ENTITY RELATIONSHIP DIAGRAM</text>
+<text x="65" y="125.76" font-family="Arial,sans-serif" font-size="28" fill="#5f7087" font-weight="400">ERD inti perencanaan, monitoring, indikator, dan pengguna</text>
+<rect x="40" y="160" width="2440" height="1350" rx="12" fill="#ffffff" stroke="#dce4ef" stroke-width="2"/>
+<text x="70" y="212.52" font-family="Arial,sans-serif" font-size="31" fill="#24344c" font-weight="700">01  Perencanaan dan evaluasi</text>
+<text x="70" y="248.16" font-family="Arial,sans-serif" font-size="23" fill="#5f7087" font-weight="400">Arah garis: tabel induk (1) ke tabel anak (N). Atribut ditampilkan secara ringkas.</text>
+<polyline points="510,390 650,390" fill="none" stroke="#35628d" stroke-width="3"/>
+<polyline points="1050,390 1200,390" fill="none" stroke="#35628d" stroke-width="3"/>
+<polyline points="1600,390 1750,390" fill="none" stroke="#35628d" stroke-width="3"/>
+<polyline points="2150,390 2320,390 2320,710 2150,710" fill="none" stroke="#35628d" stroke-width="3"/>
+<polyline points="1750,710 1600,710" fill="none" stroke="#35628d" stroke-width="3"/>
+<polyline points="1200,710 1000,710 1000,1030 920,1030" fill="none" stroke="#35628d" stroke-width="3"/>
+<polyline points="1200,750 1090,750 1090,1275 920,1275" fill="none" stroke="#35628d" stroke-width="3"/>
+<polyline points="1400,820 1400,985" fill="none" stroke="#35628d" stroke-width="3"/>
+<polyline points="1800,1090 1600,1090" fill="none" stroke="#35628d" stroke-width="3"/>
+<polyline points="850,565 850,510" fill="none" stroke="#35628d" stroke-width="3"/>
+<polyline points="2000,555 2000,510" fill="none" stroke="#35628d" stroke-width="3"/>
+<polyline points="1050,640 1100,640 1100,550 1700,550 1700,450 1750,450" fill="none" stroke="#35628d" stroke-width="3"/>
+<rect x="110" y="310" width="400" height="176" rx="12" fill="#ffffff" stroke="#ccd7e4" stroke-width="2"/>
+<rect x="110" y="310" width="400" height="52" rx="12" fill="#174c78" stroke="#174c78" stroke-width="2"/>
+<text x="128" y="343.92" font-family="Arial,sans-serif" font-size="26" fill="#ffffff" font-weight="700">sasaran_rpjmd</text>
+<text x="128" y="396.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">PK  id</text>
+<text x="128" y="430.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">kode, nama</text>
+<text x="128" y="464.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">periode_awal, periode_akhir</text>
+<rect x="650" y="310" width="400" height="210" rx="12" fill="#ffffff" stroke="#ccd7e4" stroke-width="2"/>
+<rect x="650" y="310" width="400" height="52" rx="12" fill="#174c78" stroke="#174c78" stroke-width="2"/>
+<text x="668" y="343.92" font-family="Arial,sans-serif" font-size="26" fill="#ffffff" font-weight="700">tujuan_pd</text>
+<text x="668" y="396.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">PK  id</text>
+<text x="668" y="430.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">FK  opd_id</text>
+<text x="668" y="464.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">FK  sasaran_rpjmd_id</text>
+<text x="668" y="498.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">kode, nama</text>
+<rect x="1200" y="310" width="400" height="176" rx="12" fill="#ffffff" stroke="#ccd7e4" stroke-width="2"/>
+<rect x="1200" y="310" width="400" height="52" rx="12" fill="#174c78" stroke="#174c78" stroke-width="2"/>
+<text x="1218" y="343.92" font-family="Arial,sans-serif" font-size="26" fill="#ffffff" font-weight="700">sasaran_pd</text>
+<text x="1218" y="396.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">PK  id</text>
+<text x="1218" y="430.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">FK  tujuan_pd_id</text>
+<text x="1218" y="464.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">kode, nama</text>
+<rect x="1750" y="310" width="400" height="210" rx="12" fill="#ffffff" stroke="#ccd7e4" stroke-width="2"/>
+<rect x="1750" y="310" width="400" height="52" rx="12" fill="#174c78" stroke="#174c78" stroke-width="2"/>
+<text x="1768" y="343.92" font-family="Arial,sans-serif" font-size="26" fill="#ffffff" font-weight="700">program</text>
+<text x="1768" y="396.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">PK  id</text>
+<text x="1768" y="430.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">FK  opd_id, urusan_id</text>
+<text x="1768" y="464.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">FK  sasaran_pd_id</text>
+<text x="1768" y="498.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">kode, nama</text>
+<rect x="650" y="565" width="400" height="142" rx="12" fill="#ffffff" stroke="#ccd7e4" stroke-width="2"/>
+<rect x="650" y="565" width="400" height="52" rx="12" fill="#47708f" stroke="#47708f" stroke-width="2"/>
+<text x="668" y="598.92" font-family="Arial,sans-serif" font-size="26" fill="#ffffff" font-weight="700">opd</text>
+<text x="668" y="651.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">PK  id</text>
+<text x="668" y="685.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">kode, nama</text>
+<rect x="1800" y="555" width="400" height="142" rx="12" fill="#ffffff" stroke="#ccd7e4" stroke-width="2"/>
+<rect x="1800" y="555" width="400" height="52" rx="12" fill="#47708f" stroke="#47708f" stroke-width="2"/>
+<text x="1818" y="588.92" font-family="Arial,sans-serif" font-size="26" fill="#ffffff" font-weight="700">urusan</text>
+<text x="1818" y="641.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">PK  id</text>
+<text x="1818" y="675.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">kode, nama</text>
+<rect x="1750" y="710" width="400" height="176" rx="12" fill="#ffffff" stroke="#ccd7e4" stroke-width="2"/>
+<rect x="1750" y="710" width="400" height="52" rx="12" fill="#174c78" stroke="#174c78" stroke-width="2"/>
+<text x="1768" y="743.92" font-family="Arial,sans-serif" font-size="26" fill="#ffffff" font-weight="700">kegiatan</text>
+<text x="1768" y="796.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">PK  id</text>
+<text x="1768" y="830.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">FK  program_id</text>
+<text x="1768" y="864.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">kode, nama</text>
+<rect x="1200" y="670" width="400" height="210" rx="12" fill="#ffffff" stroke="#ccd7e4" stroke-width="2"/>
+<rect x="1200" y="670" width="400" height="52" rx="12" fill="#174c78" stroke="#174c78" stroke-width="2"/>
+<text x="1218" y="703.92" font-family="Arial,sans-serif" font-size="26" fill="#ffffff" font-weight="700">subkegiatan</text>
+<text x="1218" y="756.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">PK  id</text>
+<text x="1218" y="790.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">FK  kegiatan_id</text>
+<text x="1218" y="824.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">kode, nama</text>
+<text x="1218" y="858.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">indikator, satuan</text>
+<rect x="520" y="950" width="400" height="244" rx="12" fill="#ffffff" stroke="#ccd7e4" stroke-width="2"/>
+<rect x="520" y="950" width="400" height="52" rx="12" fill="#087e8b" stroke="#087e8b" stroke-width="2"/>
+<text x="538" y="983.92" font-family="Arial,sans-serif" font-size="26" fill="#ffffff" font-weight="700">target_tahunan</text>
+<text x="538" y="1036.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">PK  id</text>
+<text x="538" y="1070.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">FK  subkegiatan_id</text>
+<text x="538" y="1104.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">tahun, target_kinerja</text>
+<text x="538" y="1138.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">pagu_renstra, pagu_renja</text>
+<text x="538" y="1172.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">pagu_perubahan</text>
+<rect x="520" y="1220" width="400" height="244" rx="12" fill="#ffffff" stroke="#ccd7e4" stroke-width="2"/>
+<rect x="520" y="1220" width="400" height="52" rx="12" fill="#087e8b" stroke="#087e8b" stroke-width="2"/>
+<text x="538" y="1253.92" font-family="Arial,sans-serif" font-size="26" fill="#ffffff" font-weight="700">realisasi_triwulanan</text>
+<text x="538" y="1306.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">PK  id</text>
+<text x="538" y="1340.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">FK  subkegiatan_id</text>
+<text x="538" y="1374.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">tahun, triwulan</text>
+<text x="538" y="1408.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">realisasi_kinerja / anggaran</text>
+<text x="538" y="1442.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">status, input_by, verified_by</text>
+<rect x="1200" y="985" width="400" height="244" rx="12" fill="#ffffff" stroke="#ccd7e4" stroke-width="2"/>
+<rect x="1200" y="985" width="400" height="52" rx="12" fill="#087e8b" stroke="#087e8b" stroke-width="2"/>
+<text x="1218" y="1018.92" font-family="Arial,sans-serif" font-size="26" fill="#ffffff" font-weight="700">evaluasi_renja</text>
+<text x="1218" y="1071.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">PK  id</text>
+<text x="1218" y="1105.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">FK  subkegiatan_id, periode_id</text>
+<text x="1218" y="1139.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">target_fisik / keuangan</text>
+<text x="1218" y="1173.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">realisasi_fisik / keuangan</text>
+<text x="1218" y="1207.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">status, created_by, verified_by</text>
+<rect x="1800" y="1000" width="400" height="176" rx="12" fill="#ffffff" stroke="#ccd7e4" stroke-width="2"/>
+<rect x="1800" y="1000" width="400" height="52" rx="12" fill="#47708f" stroke="#47708f" stroke-width="2"/>
+<text x="1818" y="1033.92" font-family="Arial,sans-serif" font-size="26" fill="#ffffff" font-weight="700">periode</text>
+<text x="1818" y="1086.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">PK  id</text>
+<text x="1818" y="1120.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">tahun, triwulan</text>
+<text x="1818" y="1154.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">nama, status</text>
+<text x="1200" y="1350.24" font-family="Arial,sans-serif" font-size="22" fill="#24344c" font-weight="400">UK target: subkegiatan_id + tahun</text>
+<text x="1200" y="1387.24" font-family="Arial,sans-serif" font-size="22" fill="#24344c" font-weight="400">UK realisasi: subkegiatan_id + tahun + triwulan</text>
+<text x="1200" y="1424.24" font-family="Arial,sans-serif" font-size="22" fill="#24344c" font-weight="400">UK periode: tahun + triwulan</text>
+<rect x="40" y="1540" width="2440" height="590" rx="12" fill="#ffffff" stroke="#dce4ef" stroke-width="2"/>
+<text x="70" y="1592.52" font-family="Arial,sans-serif" font-size="31" fill="#24344c" font-weight="700">02  Indikator kinerja</text>
+<text x="70" y="1628.16" font-family="Arial,sans-serif" font-size="23" fill="#5f7087" font-weight="400">Referensi OPD, urusan, dan sasaran RPJMD memakai tabel yang sama dengan bagian 01.</text>
+<polyline points="510,1790 770,1790" fill="none" stroke="#74859a" stroke-width="3" stroke-dasharray="10 8"/>
+<polyline points="1170,1790 1390,1790" fill="none" stroke="#35628d" stroke-width="3"/>
+<polyline points="1170,1840 1280,1840 1280,1995 1390,1995" fill="none" stroke="#35628d" stroke-width="3"/>
+<polyline points="970,2010 970,1950" fill="none" stroke="#35628d" stroke-width="3"/>
+<rect x="110" y="1700" width="400" height="176" rx="12" fill="#ffffff" stroke="#ccd7e4" stroke-width="2"/>
+<rect x="110" y="1700" width="400" height="52" rx="12" fill="#47708f" stroke="#47708f" stroke-width="2"/>
+<text x="128" y="1733.92" font-family="Arial,sans-serif" font-size="26" fill="#ffffff" font-weight="700">Referensi indikator</text>
+<text x="128" y="1786.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">opd.id</text>
+<text x="128" y="1820.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">urusan.id</text>
+<text x="128" y="1854.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">sasaran_rpjmd.id</text>
+<rect x="770" y="1680" width="400" height="244" rx="12" fill="#ffffff" stroke="#ccd7e4" stroke-width="2"/>
+<rect x="770" y="1680" width="400" height="52" rx="12" fill="#6955a2" stroke="#6955a2" stroke-width="2"/>
+<text x="788" y="1713.92" font-family="Arial,sans-serif" font-size="26" fill="#ffffff" font-weight="700">indikator</text>
+<text x="788" y="1766.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">PK  id</text>
+<text x="788" y="1800.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">REF opd_id, urusan_id</text>
+<text x="788" y="1834.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">REF sasaran_rpjmd_id</text>
+<text x="788" y="1868.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">FK  updated_by</text>
+<text x="788" y="1902.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">jenis, nama, satuan</text>
+<rect x="1390" y="1680" width="400" height="176" rx="12" fill="#ffffff" stroke="#ccd7e4" stroke-width="2"/>
+<rect x="1390" y="1680" width="400" height="52" rx="12" fill="#6955a2" stroke="#6955a2" stroke-width="2"/>
+<text x="1408" y="1713.92" font-family="Arial,sans-serif" font-size="26" fill="#ffffff" font-weight="700">indikator_target</text>
+<text x="1408" y="1766.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">PK  id</text>
+<text x="1408" y="1800.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">FK  indikator_id</text>
+<text x="1408" y="1834.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">tahun, target</text>
+<rect x="1390" y="1900" width="400" height="210" rx="12" fill="#ffffff" stroke="#ccd7e4" stroke-width="2"/>
+<rect x="1390" y="1900" width="400" height="52" rx="12" fill="#6955a2" stroke="#6955a2" stroke-width="2"/>
+<text x="1408" y="1933.92" font-family="Arial,sans-serif" font-size="26" fill="#ffffff" font-weight="700">indikator_realisasi</text>
+<text x="1408" y="1986.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">PK  id</text>
+<text x="1408" y="2020.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">FK  indikator_id</text>
+<text x="1408" y="2054.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">tahun, triwulan</text>
+<text x="1408" y="2088.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">realisasi, status</text>
+<rect x="770" y="2010" width="400" height="108" rx="12" fill="#ffffff" stroke="#ccd7e4" stroke-width="2"/>
+<rect x="770" y="2010" width="400" height="52" rx="12" fill="#47708f" stroke="#47708f" stroke-width="2"/>
+<text x="788" y="2043.92" font-family="Arial,sans-serif" font-size="26" fill="#ffffff" font-weight="700">users (referensi)</text>
+<text x="788" y="2096.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">PK  id</text>
+<text x="1870" y="1731.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="700">UK target:</text>
+<text x="1870" y="1765.24" font-family="Arial,sans-serif" font-size="22" fill="#24344c" font-weight="400">indikator_id + tahun</text>
+<text x="1870" y="1831.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="700">UK realisasi:</text>
+<text x="1870" y="1865.24" font-family="Arial,sans-serif" font-size="22" fill="#24344c" font-weight="400">indikator_id + tahun</text>
+<text x="1870" y="1900.24" font-family="Arial,sans-serif" font-size="22" fill="#24344c" font-weight="400">+ triwulan</text>
+<rect x="40" y="2160" width="2440" height="340" rx="12" fill="#ffffff" stroke="#dce4ef" stroke-width="2"/>
+<text x="70" y="2212.52" font-family="Arial,sans-serif" font-size="31" fill="#24344c" font-weight="700">03  Pengguna, audit, dan laporan</text>
+<text x="70" y="2248.16" font-family="Arial,sans-serif" font-size="23" fill="#5f7087" font-weight="400">Garis putus-putus menunjukkan relasi model aplikasi tanpa constraint FK di SQL.</text>
+<polyline points="490,2360 670,2360" fill="none" stroke="#35628d" stroke-width="3"/>
+<polyline points="1070,2360 1250,2360" fill="none" stroke="#74859a" stroke-width="3" stroke-dasharray="10 8"/>
+<polyline points="490,2410 560,2410 560,2470 1820,2470 1820,2390" fill="none" stroke="#74859a" stroke-width="3" stroke-dasharray="10 8"/>
+<rect x="110" y="2280" width="380" height="108" rx="12" fill="#ffffff" stroke="#ccd7e4" stroke-width="2"/>
+<rect x="110" y="2280" width="380" height="52" rx="12" fill="#47708f" stroke="#47708f" stroke-width="2"/>
+<text x="128" y="2313.92" font-family="Arial,sans-serif" font-size="26" fill="#ffffff" font-weight="700">opd (referensi)</text>
+<text x="128" y="2366.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">PK  id</text>
+<rect x="670" y="2280" width="400" height="176" rx="12" fill="#ffffff" stroke="#ccd7e4" stroke-width="2"/>
+<rect x="670" y="2280" width="400" height="52" rx="12" fill="#ad7136" stroke="#ad7136" stroke-width="2"/>
+<text x="688" y="2313.92" font-family="Arial,sans-serif" font-size="26" fill="#ffffff" font-weight="700">users</text>
+<text x="688" y="2366.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">PK  id</text>
+<text x="688" y="2400.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">FK  opd_id</text>
+<text x="688" y="2434.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">nama, email, role</text>
+<rect x="1250" y="2280" width="400" height="176" rx="12" fill="#ffffff" stroke="#ccd7e4" stroke-width="2"/>
+<rect x="1250" y="2280" width="400" height="52" rx="12" fill="#ad7136" stroke="#ad7136" stroke-width="2"/>
+<text x="1268" y="2313.92" font-family="Arial,sans-serif" font-size="26" fill="#ffffff" font-weight="700">audit_log</text>
+<text x="1268" y="2366.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">PK  id</text>
+<text x="1268" y="2400.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">REF user_id</text>
+<text x="1268" y="2434.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">tabel, data_id, aksi</text>
+<rect x="1820" y="2280" width="400" height="176" rx="12" fill="#ffffff" stroke="#ccd7e4" stroke-width="2"/>
+<rect x="1820" y="2280" width="400" height="52" rx="12" fill="#ad7136" stroke="#ad7136" stroke-width="2"/>
+<text x="1838" y="2313.92" font-family="Arial,sans-serif" font-size="26" fill="#ffffff" font-weight="700">lkpj</text>
+<text x="1838" y="2366.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">PK  id</text>
+<text x="1838" y="2400.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">REF opd_id, urusan_id</text>
+<text x="1838" y="2434.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">tahun, target, realisasi</text>
+<text x="65" y="2552.08" font-family="Arial,sans-serif" font-size="24" fill="#24344c" font-weight="700">PK = primary key     FK = foreign key di database     REF = relasi aplikasi     UK = unique key</text>
+<text x="65" y="2596.16" font-family="Arial,sans-serif" font-size="23" fill="#24344c" font-weight="400">1:N = satu induk memiliki nol atau banyak anak; FK nullable memungkinkan anak tanpa induk.</text>
+<text x="65" y="2631.32" font-family="Arial,sans-serif" font-size="21" fill="#5f7087" font-weight="400">Sumber: SQL bappeli4_sicerah123.sql, migration, dan model proyek. Modul GIS, PROSN, publikasi, dan tabel teknis di luar cakupan.</text>
+<rect x="518" y="359" width="28" height="28" rx="12" fill="#f3f6fb" stroke="#f3f6fb" stroke-width="2"/>
+<text x="520" y="379.32" font-family="Arial,sans-serif" font-size="21" fill="#24344c" font-weight="700">1</text>
+<rect x="615" y="359" width="28" height="28" rx="12" fill="#f3f6fb" stroke="#f3f6fb" stroke-width="2"/>
+<text x="617" y="379.32" font-family="Arial,sans-serif" font-size="21" fill="#24344c" font-weight="700">N</text>
+<rect x="1058" y="359" width="28" height="28" rx="12" fill="#f3f6fb" stroke="#f3f6fb" stroke-width="2"/>
+<text x="1060" y="379.32" font-family="Arial,sans-serif" font-size="21" fill="#24344c" font-weight="700">1</text>
+<rect x="1165" y="359" width="28" height="28" rx="12" fill="#f3f6fb" stroke="#f3f6fb" stroke-width="2"/>
+<text x="1167" y="379.32" font-family="Arial,sans-serif" font-size="21" fill="#24344c" font-weight="700">N</text>
+<rect x="1608" y="359" width="28" height="28" rx="12" fill="#f3f6fb" stroke="#f3f6fb" stroke-width="2"/>
+<text x="1610" y="379.32" font-family="Arial,sans-serif" font-size="21" fill="#24344c" font-weight="700">1</text>
+<rect x="1715" y="359" width="28" height="28" rx="12" fill="#f3f6fb" stroke="#f3f6fb" stroke-width="2"/>
+<text x="1717" y="379.32" font-family="Arial,sans-serif" font-size="21" fill="#24344c" font-weight="700">N</text>
+<rect x="2158" y="359" width="28" height="28" rx="12" fill="#f3f6fb" stroke="#f3f6fb" stroke-width="2"/>
+<text x="2160" y="379.32" font-family="Arial,sans-serif" font-size="21" fill="#24344c" font-weight="700">1</text>
+<rect x="2158" y="679" width="28" height="28" rx="12" fill="#f3f6fb" stroke="#f3f6fb" stroke-width="2"/>
+<text x="2160" y="699.32" font-family="Arial,sans-serif" font-size="21" fill="#24344c" font-weight="700">N</text>
+<rect x="1715" y="679" width="28" height="28" rx="12" fill="#f3f6fb" stroke="#f3f6fb" stroke-width="2"/>
+<text x="1717" y="699.32" font-family="Arial,sans-serif" font-size="21" fill="#24344c" font-weight="700">1</text>
+<rect x="1608" y="679" width="28" height="28" rx="12" fill="#f3f6fb" stroke="#f3f6fb" stroke-width="2"/>
+<text x="1610" y="699.32" font-family="Arial,sans-serif" font-size="21" fill="#24344c" font-weight="700">N</text>
+<rect x="1165" y="679" width="28" height="28" rx="12" fill="#f3f6fb" stroke="#f3f6fb" stroke-width="2"/>
+<text x="1167" y="699.32" font-family="Arial,sans-serif" font-size="21" fill="#24344c" font-weight="700">1</text>
+<rect x="928" y="999" width="28" height="28" rx="12" fill="#f3f6fb" stroke="#f3f6fb" stroke-width="2"/>
+<text x="930" y="1019.32" font-family="Arial,sans-serif" font-size="21" fill="#24344c" font-weight="700">N</text>
+<rect x="1165" y="719" width="28" height="28" rx="12" fill="#f3f6fb" stroke="#f3f6fb" stroke-width="2"/>
+<text x="1167" y="739.32" font-family="Arial,sans-serif" font-size="21" fill="#24344c" font-weight="700">1</text>
+<rect x="928" y="1244" width="28" height="28" rx="12" fill="#f3f6fb" stroke="#f3f6fb" stroke-width="2"/>
+<text x="930" y="1264.32" font-family="Arial,sans-serif" font-size="21" fill="#24344c" font-weight="700">N</text>
+<rect x="1406" y="827" width="28" height="28" rx="12" fill="#f3f6fb" stroke="#f3f6fb" stroke-width="2"/>
+<text x="1408" y="847.32" font-family="Arial,sans-serif" font-size="21" fill="#24344c" font-weight="700">1</text>
+<rect x="1406" y="950" width="28" height="28" rx="12" fill="#f3f6fb" stroke="#f3f6fb" stroke-width="2"/>
+<text x="1408" y="970.32" font-family="Arial,sans-serif" font-size="21" fill="#24344c" font-weight="700">N</text>
+<rect x="1765" y="1059" width="28" height="28" rx="12" fill="#f3f6fb" stroke="#f3f6fb" stroke-width="2"/>
+<text x="1767" y="1079.32" font-family="Arial,sans-serif" font-size="21" fill="#24344c" font-weight="700">1</text>
+<rect x="1608" y="1059" width="28" height="28" rx="12" fill="#f3f6fb" stroke="#f3f6fb" stroke-width="2"/>
+<text x="1610" y="1079.32" font-family="Arial,sans-serif" font-size="21" fill="#24344c" font-weight="700">N</text>
+<rect x="856" y="530" width="28" height="28" rx="12" fill="#f3f6fb" stroke="#f3f6fb" stroke-width="2"/>
+<text x="858" y="550.32" font-family="Arial,sans-serif" font-size="21" fill="#24344c" font-weight="700">1</text>
+<rect x="856" y="517" width="28" height="28" rx="12" fill="#f3f6fb" stroke="#f3f6fb" stroke-width="2"/>
+<text x="858" y="537.32" font-family="Arial,sans-serif" font-size="21" fill="#24344c" font-weight="700">N</text>
+<rect x="2006" y="520" width="28" height="28" rx="12" fill="#f3f6fb" stroke="#f3f6fb" stroke-width="2"/>
+<text x="2008" y="540.32" font-family="Arial,sans-serif" font-size="21" fill="#24344c" font-weight="700">1</text>
+<rect x="2006" y="517" width="28" height="28" rx="12" fill="#f3f6fb" stroke="#f3f6fb" stroke-width="2"/>
+<text x="2008" y="537.32" font-family="Arial,sans-serif" font-size="21" fill="#24344c" font-weight="700">N</text>
+<rect x="1058" y="609" width="28" height="28" rx="12" fill="#f3f6fb" stroke="#f3f6fb" stroke-width="2"/>
+<text x="1060" y="629.32" font-family="Arial,sans-serif" font-size="21" fill="#24344c" font-weight="700">1</text>
+<rect x="1715" y="419" width="28" height="28" rx="12" fill="#f3f6fb" stroke="#f3f6fb" stroke-width="2"/>
+<text x="1717" y="439.32" font-family="Arial,sans-serif" font-size="21" fill="#24344c" font-weight="700">N</text>
+<rect x="518" y="1759" width="28" height="28" rx="12" fill="#f3f6fb" stroke="#f3f6fb" stroke-width="2"/>
+<text x="520" y="1779.32" font-family="Arial,sans-serif" font-size="21" fill="#24344c" font-weight="700">1</text>
+<rect x="735" y="1759" width="28" height="28" rx="12" fill="#f3f6fb" stroke="#f3f6fb" stroke-width="2"/>
+<text x="737" y="1779.32" font-family="Arial,sans-serif" font-size="21" fill="#24344c" font-weight="700">N</text>
+<rect x="1178" y="1759" width="28" height="28" rx="12" fill="#f3f6fb" stroke="#f3f6fb" stroke-width="2"/>
+<text x="1180" y="1779.32" font-family="Arial,sans-serif" font-size="21" fill="#24344c" font-weight="700">1</text>
+<rect x="1355" y="1759" width="28" height="28" rx="12" fill="#f3f6fb" stroke="#f3f6fb" stroke-width="2"/>
+<text x="1357" y="1779.32" font-family="Arial,sans-serif" font-size="21" fill="#24344c" font-weight="700">N</text>
+<rect x="1178" y="1809" width="28" height="28" rx="12" fill="#f3f6fb" stroke="#f3f6fb" stroke-width="2"/>
+<text x="1180" y="1829.32" font-family="Arial,sans-serif" font-size="21" fill="#24344c" font-weight="700">1</text>
+<rect x="1355" y="1964" width="28" height="28" rx="12" fill="#f3f6fb" stroke="#f3f6fb" stroke-width="2"/>
+<text x="1357" y="1984.32" font-family="Arial,sans-serif" font-size="21" fill="#24344c" font-weight="700">N</text>
+<rect x="976" y="1975" width="28" height="28" rx="12" fill="#f3f6fb" stroke="#f3f6fb" stroke-width="2"/>
+<text x="978" y="1995.32" font-family="Arial,sans-serif" font-size="21" fill="#24344c" font-weight="700">1</text>
+<rect x="976" y="1957" width="28" height="28" rx="12" fill="#f3f6fb" stroke="#f3f6fb" stroke-width="2"/>
+<text x="978" y="1977.32" font-family="Arial,sans-serif" font-size="21" fill="#24344c" font-weight="700">N</text>
+<rect x="498" y="2329" width="28" height="28" rx="12" fill="#f3f6fb" stroke="#f3f6fb" stroke-width="2"/>
+<text x="500" y="2349.32" font-family="Arial,sans-serif" font-size="21" fill="#24344c" font-weight="700">1</text>
+<rect x="635" y="2329" width="28" height="28" rx="12" fill="#f3f6fb" stroke="#f3f6fb" stroke-width="2"/>
+<text x="637" y="2349.32" font-family="Arial,sans-serif" font-size="21" fill="#24344c" font-weight="700">N</text>
+<rect x="1078" y="2329" width="28" height="28" rx="12" fill="#f3f6fb" stroke="#f3f6fb" stroke-width="2"/>
+<text x="1080" y="2349.32" font-family="Arial,sans-serif" font-size="21" fill="#24344c" font-weight="700">1</text>
+<rect x="1215" y="2329" width="28" height="28" rx="12" fill="#f3f6fb" stroke="#f3f6fb" stroke-width="2"/>
+<text x="1217" y="2349.32" font-family="Arial,sans-serif" font-size="21" fill="#24344c" font-weight="700">N</text>
+<rect x="498" y="2379" width="28" height="28" rx="12" fill="#f3f6fb" stroke="#f3f6fb" stroke-width="2"/>
+<text x="500" y="2399.32" font-family="Arial,sans-serif" font-size="21" fill="#24344c" font-weight="700">1</text>
+<rect x="1826" y="2397" width="28" height="28" rx="12" fill="#f3f6fb" stroke="#f3f6fb" stroke-width="2"/>
+<text x="1828" y="2417.32" font-family="Arial,sans-serif" font-size="21" fill="#24344c" font-weight="700">N</text>
+</svg>

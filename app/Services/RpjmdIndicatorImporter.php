@@ -77,6 +77,9 @@ class RpjmdIndicatorImporter
 
     public function import(string $directory): array
     {
+        if (Indikator::catalogReady()) {
+            throw new \LogicException('Katalog indikator telah disatukan. Gunakan perintah indikator:satukan untuk memperbarui rujukan.');
+        }
         $records = [];
         foreach (self::FILES as $file => $jenis) {
             $records = array_merge($records, $this->parse($directory.DIRECTORY_SEPARATOR.$file, $jenis));
@@ -102,7 +105,7 @@ class RpjmdIndicatorImporter
                     // File daerah adalah acuan target; versi per OPD tetap disimpan terpisah.
                     foreach ($record['targets'] as $year => $target) {
                         if ($target !== '') {
-                            IndikatorTarget::updateOrCreate(['indikator_id' => $indicator->id, 'tahun' => $year], ['target' => $target]);
+                            IndikatorTarget::updateOrCreate(['indikator_id' => $indicator->id, 'tahun' => $year] + IndikatorTarget::periode(), ['target' => $target]);
                         }
                     }
                     $seen[$key] = true;

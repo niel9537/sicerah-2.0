@@ -10,9 +10,19 @@
        1. HERO SECTION (BANNER HORIZONTAL + 4 STATISTIK MENGAMBANG)
        ========================================================================= --}}
     @include('landing._portal-hero')
+    @if($latestNews ?? null)
+        <section class="portal-page publication-home" aria-labelledby="berita-terbaru-title">
+            <div class="publication-home-heading">
+                <h2 id="berita-terbaru-title">Berita Terbaru</h2>
+                <a class="publication-read" href="{{ route('publik.publikasi') }}">Semua publikasi <span aria-hidden="true">&rarr;</span></a>
+            </div>
+            @include('publications._featured', ['publication' => $latestNews, 'heading' => 'h3'])
+        </section>
+    @endif
     @include('landing._about-sicerah')
     @include('landing._konvergensi')
     @include('landing._bps-publications')
+    @include('landing._pasada')
 
 
     {{-- =========================================================================
@@ -26,16 +36,16 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {{-- Kartu 1: Bank Data IKD (Active / Featured dengan Gradasi Merah Elegan) --}}
+            {{-- Kartu 1: IKU dan Indikator Makro --}}
             <a href="#katalog-indikator" class="bg-gradient-to-r from-[#861827] via-[#68121D] to-[#191716] text-white rounded-2xl p-4.5 sm:p-5 shadow-md hover:shadow-xl hover:-translate-y-0.5 transition-all duration-200 flex items-center justify-between gap-3 group border border-red-700/50">
                 <div class="flex items-center gap-3.5">
                     <div class="w-12 h-12 rounded-2xl bg-white/10 text-[#FFDA65] border border-white/15 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2 1.5 3 3.5 3h9c2 0 3.5-1 3.5-3V7M4 7c0-2 1.5-3 3.5-3h9c2 0 3.5 1 3.5 3M4 7c0 2 1.5 3 3.5 3h9c2 0 3.5-1 3.5-3M4 12c0 2 1.5 3 3.5 3h9c2 0 3.5-1 3.5-3"/></svg>
                     </div>
                     <div>
-                        <h3 class="font-black text-white text-sm sm:text-[15px] leading-snug">Bank Data IKD</h3>
+                        <h3 class="font-black text-white text-sm sm:text-[15px] leading-snug">IKU dan Indikator Makro</h3>
                         <p class="text-[11px] text-slate-200/90 leading-tight mt-1 line-clamp-2">
-                            Akses integrasi data pembangunan daerah (IKD) yang terstandar, mutakhir, dan lintas-perangkat daerah.
+                            Lihat target tahunan dan realisasi terbaru indikator Kabupaten Nias Barat.
                         </p>
                     </div>
                 </div>
@@ -117,14 +127,13 @@
                     <div class="flex items-center gap-2.5">
                         <span class="w-1.5 h-6 bg-[#D4A017] rounded-full inline-block"></span>
                         <div>
-                            <h2 class="text-lg sm:text-xl font-black text-[#191716] tracking-tight">Jelajahi Indikator Daerah</h2>
-                            <p class="text-xs text-slate-500">Temukan dan telusuri <span class="font-bold text-[#191716]" x-text="items.length"></span> indikator pembangunan daerah Kabupaten Nias Barat.</p>
+                            <h2 class="text-lg sm:text-xl font-black text-[#191716] tracking-tight">IKU Daerah dan Indikator Makro</h2>
                         </div>
                     </div>
-                    <button type="button" @click="resetFilters()" class="text-xs font-bold text-[#AD1D30] hover:text-[#68121D] hover:underline flex items-center gap-1">
-                        <span>Lihat Semua Indikator</span>
+                    <a href="{{ route('indikator.publik', ['jenis' => 'IKD', 'tahun' => $tahun]) }}" class="text-xs font-bold text-[#AD1D30] hover:text-[#68121D] hover:underline flex items-center gap-1">
+                        <span>Buka Bank Data IKD</span>
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-                    </button>
+                    </a>
                 </div>
 
                 {{-- Toolbar Pencarian & Filter Kategori (Sesuai Referensi Gambar) --}}
@@ -268,7 +277,7 @@
 
                                 {{-- Tahun Data --}}
                                 <p class="text-[11px] font-semibold text-slate-400 mt-2">
-                                    Tahun <span x-text="activeYear"></span>
+                                    <span x-text="item.selected?.actual_period || 'Realisasi belum tersedia'"></span> · <span x-text="activeYear"></span>
                                 </p>
 
                                 {{-- Nilai Utama & Badge Delta Perubahan --}}
@@ -277,10 +286,12 @@
                                           x-text="getDisplayValue(item)"></span>
                                     
                                     {{-- Badge Delta Ketercapaian --}}
-                                    <span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold"
+                                    <span x-show="getDeltaBadge(item)" class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold"
                                           :class="getDeltaClass(item)"
-                                          x-html="getDeltaBadge(item)"></span>
+                                          x-text="getDeltaBadge(item)"></span>
                                 </div>
+                                <div class="mt-1 text-xs text-slate-600">Target tahunan <strong x-text="item.selected?.target_raw || '—'"></strong></div>
+                                <div x-show="item.selected?.quarter_target_raw" class="text-xs text-slate-500">Target triwulan <strong x-text="item.selected?.quarter_target_raw"></strong></div>
                             </div>
 
                             {{-- Mini Sparkline Tren Grafik --}}
@@ -318,7 +329,8 @@
                                 <tr>
                                     <th class="px-4 py-3">Indikator</th>
                                     <th class="px-4 py-3">Aspek / Kategori</th>
-                                    <th class="px-4 py-3">Nilai Tahun {{ $tahun }}</th>
+                                    <th class="px-4 py-3">Realisasi {{ $tahun }}</th>
+                                    <th class="px-4 py-3">Target tahunan</th>
                                     <th class="px-4 py-3">Perubahan</th>
                                     <th class="px-4 py-3">Sumber Data</th>
                                     <th class="px-4 py-3 text-right">Aksi</th>
@@ -329,11 +341,19 @@
                                     <tr class="hover:bg-slate-50/80 transition-colors cursor-pointer" @click="openIndicator(item)">
                                         <td class="px-4 py-3 font-bold text-[#121212] max-w-xs" x-text="item.nama"></td>
                                         <td class="px-4 py-3 text-slate-500 font-medium" x-text="shortAspect(item.aspek)"></td>
-                                        <td class="px-4 py-3 font-extrabold text-[#191716]" x-text="getDisplayValue(item)"></td>
+                                        <td class="px-4 py-3 font-extrabold text-[#191716]">
+                                            <span x-text="getDisplayValue(item)"></span>
+                                            <small class="block text-slate-500" x-text="item.selected?.actual_period || ''"></small>
+                                        </td>
+                                        <td class="px-4 py-3">
+                                            <span x-text="item.selected?.target_raw || '—'"></span>
+                                            <small class="block text-slate-500" x-show="item.selected?.quarter_target_raw"
+                                                x-text="'Target triwulan ' + item.selected?.quarter_target_raw"></small>
+                                        </td>
                                         <td class="px-4 py-3">
                                             <span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold"
                                                   :class="getDeltaClass(item)"
-                                                  x-html="getDeltaBadge(item)"></span>
+                                                  x-text="getDeltaBadge(item)"></span>
                                         </td>
                                         <td class="px-4 py-3 text-slate-400 text-[11px]" x-text="getSourceText(item)"></td>
                                         <td class="px-4 py-3 text-right">
@@ -434,7 +454,7 @@
                                     </div>
                                     <div class="truncate">
                                         <p class="text-xs font-bold text-[#121212] truncate">{{ $m['label'] }}</p>
-                                        <p class="text-[10px] text-slate-400 font-medium">Target/Capaian {{ $tahun }}</p>
+                                        <p class="text-[10px] text-slate-500 font-medium">{{ $m['periode'] ?? 'Realisasi belum tersedia' }} · {{ $tahun }}</p>
                                     </div>
                                 </div>
 
@@ -442,16 +462,18 @@
                                     {{-- Nilai Besar --}}
                                     <div class="text-right">
                                         <p class="text-sm font-black text-[#191716] tracking-tight tabular-nums">
-                                            {{ $m['nilai'] }} <span class="text-[10px] font-semibold text-slate-400">{{ $m['satuan'] }}</span>
+                                            {{ $m['nilai'] ?? '—' }} <span class="text-[10px] font-semibold text-slate-400">{{ $m['nilai'] !== null ? $m['satuan'] : '' }}</span>
                                         </p>
+                                        <p class="text-[10px] text-slate-500">Target tahunan {{ $m['target'] ?? '—' }}</p>
+                                        @if($m['target_triwulan'] !== null)
+                                            <p class="text-[10px] text-slate-500">Target triwulan {{ $m['target_triwulan'] }}</p>
+                                        @endif
                                         
                                         {{-- Badge Status Berdasarkan Arah Capaian (Sesuai Permintaan User Poin 7) --}}
                                         @if($m['delta'])
                                             <span class="inline-flex items-center gap-0.5 text-[10px] font-extrabold px-1.5 py-0.2 rounded {{ $m['is_good'] ? 'text-amber-700 bg-amber-50' : 'text-rose-700 bg-rose-50' }}">
                                                 {{ $m['delta_raw'] >= 0 ? '▲' : '▼' }} {{ $m['delta'] }}
                                             </span>
-                                        @else
-                                            <span class="text-[10px] text-slate-400">Baseline</span>
                                         @endif
                                     </div>
 
@@ -689,6 +711,7 @@
         </div>
 
     </section>
+    @include('landing._sinkronisasi')
     <section class="mission-section" aria-label="Visi dan misi daerah">
         {{-- Visi & Misi Pemerintah Kabupaten Nias Barat --}}
         <div id="visi-misi">
@@ -741,8 +764,8 @@
                     <thead class="bg-slate-50 uppercase text-[10px] font-bold text-slate-500 border-b border-slate-200">
                         <tr>
                             <th class="px-4 py-2.5">Tahun</th>
-                            <th class="px-4 py-2.5">Jenis Nilai</th>
-                            <th class="px-4 py-2.5">Target RPJMD</th>
+                            <th class="px-4 py-2.5">Periode Realisasi</th>
+                            <th class="px-4 py-2.5">Target Tahunan</th>
                             <th class="px-4 py-2.5">Realisasi Capaian</th>
                         </tr>
                     </thead>
@@ -750,8 +773,11 @@
                         <template x-for="p in (selected?.points || [])" :key="p.year">
                             <tr :class="p.year === activeYear ? 'bg-amber-50/60 font-bold' : ''">
                                 <td class="px-4 py-2.5 text-[#191716]" x-text="p.year + (p.year === activeYear ? ' (Terpilih)' : '')"></td>
-                                <td class="px-4 py-2.5 capitalize text-slate-600" x-text="p.source || '—'"></td>
-                                <td class="px-4 py-2.5 text-slate-700" x-text="p.target_raw || '—'"></td>
+                                <td class="px-4 py-2.5 text-slate-600" x-text="p.actual_period || '—'"></td>
+                                <td class="px-4 py-2.5 text-slate-700">
+                                    <span x-text="p.target_raw || '—'"></span>
+                                    <small class="block text-slate-500" x-show="p.quarter_target_raw" x-text="'Target triwulan ' + p.quarter_target_raw"></small>
+                                </td>
                                 <td class="px-4 py-2.5 text-[#AD1D30] font-bold" x-text="p.actual_raw || '—'"></td>
                             </tr>
                         </template>
@@ -881,22 +907,13 @@
             },
 
             getSourceText(item) {
-                if (item.perangkat_daerah) return item.perangkat_daerah;
-                if (item.file) return item.file.replace(/\.xlsx$/i, '');
-                return 'Bappelitbangda Kabupaten Nias Barat';
+                return item.sumber_data || 'RPJMD';
             },
 
             getDisplayValue(item) {
                 const sel = item.selected;
-                if (sel && sel.raw !== null && sel.raw !== '') {
-                    return sel.raw + (item.satuan ? ' ' + item.satuan : '');
-                }
-                if (item.baseline_2024) {
-                    return item.baseline_2024 + (item.satuan ? ' ' + item.satuan : '');
-                }
-                const firstPoint = (item.points || []).find(p => p.raw);
-                if (firstPoint) {
-                    return firstPoint.raw + (item.satuan ? ' ' + item.satuan : '');
+                if (sel?.actual_raw != null && sel.actual_raw !== '') {
+                    return sel.actual_raw + (item.satuan ? ' ' + item.satuan : '');
                 }
                 return '—';
             },
@@ -907,18 +924,18 @@
                 const prevYear = currYear - 1;
                 
                 const currPt = pts.find(p => p.year === currYear);
-                const prevPt = pts.find(p => p.year === prevYear) || pts.find(p => p.year === 2024);
+                const prevPt = pts.find(p => p.year === prevYear);
 
-                const currVal = currPt?.graph;
-                const prevVal = prevPt?.graph;
+                const currVal = currPt?.actual_graph;
+                const prevVal = prevPt?.actual_graph;
 
-                if (currVal !== null && prevVal !== null && currVal !== undefined && prevVal !== undefined && currVal > 0 && prevVal > 0) {
+                if (currVal != null && prevVal != null && currPt.actual_period === prevPt.actual_period) {
                     const diff = currVal - prevVal;
                     const sign = diff >= 0 ? '+' : '';
                     const arrow = diff >= 0 ? '▲' : '▼';
                     return `${arrow} ${sign}${diff.toFixed(2).replace('.', ',')}`;
                 }
-                return 'Target';
+                return '';
             },
 
             getDeltaClass(item) {

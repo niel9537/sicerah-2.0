@@ -27,16 +27,21 @@ class IndikatorImportController extends Controller
     use HasFlashMessage;
 
     /** Urutan kolom yang dipakai baik saat menulis template maupun membaca file upload. */
-    private const KOLOM = ['ID', 'Jenis', 'Indikator', 'Satuan', 'Tahun', 'Target', 'Realisasi TW1', 'Realisasi TW2', 'Realisasi TW3', 'Realisasi TW4'];
+    private const KOLOM = [
+        'ID', 'Jenis', 'Indikator', 'Satuan', 'Tahun', 'Target', 'Realisasi TW1', 'Realisasi TW2', 'Realisasi TW3', 'Realisasi TW4',
+        'Target TW1', 'Target TW2', 'Target TW3', 'Target TW4', 'Realisasi Final',
+    ];
 
     public function form(Request $request): View
     {
         $jenis = strtoupper((string) $request->input('jenis', 'IKD'));
-        if (! in_array($jenis, ['IKU', 'IKK', 'IKD'], true)) {
+        if (! in_array($jenis, ['IKU', 'IKK', 'IKD', 'MAKRO'], true)) {
             $jenis = 'IKD';
         }
 
-        return view('indikator.import', compact('jenis'));
+        $lingkup = $request->input('lingkup') === 'opd' ? 'opd' : 'daerah';
+
+        return view('indikator.import', ['jenis' => $jenis, 'lingkup' => $lingkup, 'katalogTerpadu' => Indikator::catalogReady()]);
     }
 
     /**
@@ -47,12 +52,14 @@ class IndikatorImportController extends Controller
     public function template(Request $request): StreamedResponse
     {
         $jenis = strtoupper((string) $request->input('jenis', 'IKU'));
+        $lingkup = $request->input('lingkup') === 'opd' ? 'opd' : 'daerah';
         $tahun = (int) $request->input('tahun', now()->year);
 
-        $indikators = $this->indicatorQueryFor($jenis)->orderBy('nama')->get();
+        $indikators = ($jenis === 'IKU' ? Indikator::aktif()->ikuUntuk($lingkup) : $this->indicatorQueryFor($jenis))
+            ->orderBy('nama')->get();
 
         $targets = IndikatorTarget::whereIn('indikator_id', $indikators->pluck('id'))
-            ->where('tahun', $tahun)->get()->keyBy('indikator_id');
+            ->where('tahun', $tahun)->get()->groupBy('indikator_id');
 
         $realisasis = IndikatorRealisasi::whereIn('indikator_id', $indikators->pluck('id'))
             ->where('tahun', $tahun)->get()->groupBy('indikator_id');
@@ -62,25 +69,30 @@ class IndikatorImportController extends Controller
         $sheet->setTitle('Capaian Indikator');
 
         $sheet->fromArray(self::KOLOM, null, 'A1');
-        $sheet->getStyle('A1:J1')->getFont()->setBold(true)->getColor()->setRGB('FFFFFF');
-        $sheet->getStyle('A1:J1')->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB('8B1E30');
+        $sheet->getStyle('A1:O1')->getFont()->setBold(true)->getColor()->setRGB('FFFFFF');
+        $sheet->getStyle('A1:O1')->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB('8B1E30');
 
         $baris = 2;
         foreach ($indikators as $ind) {
-            $t = $targets->get($ind->id);
+            $t = $targets->get($ind->id, collect())->keyBy(fn ($row) => (int) $row->triwulan);
             $r = $realisasis->get($ind->id, collect());
 
             $sheet->fromArray([
                 $ind->id,
-                $ind->jenis,
+                $jenis,
                 $ind->nama,
                 $ind->satuan,
                 $tahun,
-                $t?->getRawOriginal('target') ?? '',
+                $t->get(0)?->getRawOriginal('target') ?? '',
                 $r->firstWhere('triwulan', 1)?->getRawOriginal('realisasi') ?? '',
                 $r->firstWhere('triwulan', 2)?->getRawOriginal('realisasi') ?? '',
                 $r->firstWhere('triwulan', 3)?->getRawOriginal('realisasi') ?? '',
                 $r->firstWhere('triwulan', 4)?->getRawOriginal('realisasi') ?? '',
+                $t->get(1)?->target ?? '',
+                $t->get(2)?->target ?? '',
+                $t->get(3)?->target ?? '',
+                $t->get(4)?->target ?? '',
+                $r->whereNotNull('triwulan')->firstWhere('triwulan', 0)?->realisasi ?? '',
             ], null, "A{$baris}");
 
             $baris++;
@@ -90,13 +102,14 @@ class IndikatorImportController extends Controller
             $sheet->setCellValue('A2', '(belum ada indikator ' . $jenis . ' — tambah dulu lewat menu Indikator sebelum impor)');
         }
 
-        foreach (range('A', 'J') as $kolom) {
+        foreach (range('A', 'O') as $kolom) {
             $sheet->getColumnDimension($kolom)->setAutoSize(true);
         }
         $sheet->getColumnDimension('C')->setWidth(45);
         $sheet->freezePane('A2');
 
-        $namaFile = 'template-capaian-'.strtolower($jenis).'-'.$tahun.'.xlsx';
+        $label = strtolower($jenis).($jenis === 'IKU' ? '-'.$lingkup : '');
+        $namaFile = 'template-capaian-'.$label.'-'.$tahun.'.xlsx';
 
         return response()->streamDownload(function () use ($spreadsheet) {
             (new Xlsx($spreadsheet))->save('php://output');
@@ -145,6 +158,7 @@ class IndikatorImportController extends Controller
         $berhasil = 0;
         $dilewati = [];
         $nomorBaris = 1; // baris 1 = header di file aslinya
+        $targetPeriode = IndikatorTarget::periode() !== [];
 
         foreach ($rows as $row) {
             $nomorBaris++;
@@ -178,10 +192,10 @@ class IndikatorImportController extends Controller
             if (filled($id) && is_numeric($id)) {
                 $indikator = $this->indicatorQueryFor($jenis)->whereKey((int) $id)->first();
             }
-            if (! $indikator && filled($nama) && in_array($jenis, ['IKU', 'IKK', 'IKD'], true)) {
-                $indikator = $this->indicatorQueryFor($jenis)
-                    ->whereRaw('LOWER(TRIM(nama)) = ?', [strtolower(trim($nama))])
-                    ->first();
+            if (! $indikator && blank($id) && filled($nama) && in_array($jenis, ['IKU', 'IKK', 'IKD', 'MAKRO'], true)) {
+                $matches = $this->indicatorQueryFor($jenis)
+                    ->whereRaw('LOWER(TRIM(nama)) = ?', [mb_strtolower(trim($nama))])->limit(2)->get();
+                $indikator = $matches->count() === 1 ? $matches->first() : null;
             }
 
             if (! $indikator) {
@@ -192,28 +206,28 @@ class IndikatorImportController extends Controller
             try {
                 $catatanBaris = [];
 
-                DB::transaction(function () use ($indikator, $satuan, $tahun, $ambil, &$catatanBaris) {
-                    if (filled($satuan) && $satuan !== $indikator->satuan) {
+                DB::transaction(function () use ($indikator, $satuan, $tahun, $ambil, $targetPeriode, &$catatanBaris) {
+                    if (! $indikator->identitas_katalog && filled($satuan) && $satuan !== $indikator->satuan) {
                         $indikator->update(['satuan' => $satuan]);
                     }
 
-                    $target = $ambil('target');
-                    if (filled($target)) {
-                        IndikatorTarget::updateOrCreate(
-                            ['indikator_id' => $indikator->id, 'tahun' => (int) $tahun],
-                            ['target' => mb_substr($target, 0, 100)]
-                        );
-                    }
-
-                    foreach ([1, 2, 3, 4] as $tw) {
-                        $nilai = $ambil("realisasi tw{$tw}");
+                    foreach ([0, 1, 2, 3, 4] as $tw) {
+                        $identity = ['indikator_id' => $indikator->id, 'tahun' => (int) $tahun];
+                        $target = $ambil($tw ? "target tw{$tw}" : 'target');
+                        if (filled($target) && ($targetPeriode || $tw === 0)) {
+                            IndikatorTarget::updateOrCreate($identity + ($targetPeriode ? ['triwulan' => $tw] : []),
+                                ['target' => mb_substr($target, 0, 100)]);
+                        } elseif (filled($target)) {
+                            $catatanBaris[] = "Target TW {$tw} memerlukan migrasi target triwulanan";
+                        }
+                        $nilai = $ambil($tw ? "realisasi tw{$tw}" : 'realisasi final');
                         if (! filled($nilai)) {
                             continue;
                         }
-                        IndikatorRealisasi::updateOrCreate(
-                            ['indikator_id' => $indikator->id, 'tahun' => (int) $tahun, 'triwulan' => $tw],
-                            ['realisasi' => mb_substr($nilai, 0, 100), 'status' => 'draft']
-                        );
+                        $record = IndikatorRealisasi::firstOrNew($identity + ['triwulan' => $tw]);
+                        if ($record->realisasi !== mb_substr($nilai, 0, 100)) {
+                            $record->fill(['realisasi' => mb_substr($nilai, 0, 100), 'status' => 'draft'])->save();
+                        }
                     }
                 });
 
@@ -254,10 +268,7 @@ class IndikatorImportController extends Controller
 
     private function indicatorQueryFor(string $jenis)
     {
-        return match ($jenis) {
-            'IKU' => Indikator::query()->iku(),
-            'IKD' => Indikator::query()->ikd(),
-            default => Indikator::query()->where('jenis', $jenis),
-        };
+        return Indikator::aktif()->when($jenis === 'IKD' && Indikator::catalogReady(),
+            fn ($query) => $query->katalogBankData(), fn ($query) => $query->kategori($jenis));
     }
 }

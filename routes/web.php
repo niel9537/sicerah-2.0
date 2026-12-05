@@ -10,7 +10,10 @@ use App\Http\Controllers\KegiatanController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\LkpjController;
 use App\Http\Controllers\OpdController;
+use App\Http\Controllers\PasadaController;
 use App\Http\Controllers\PeriodeController;
+use App\Http\Controllers\PilotDataAdminController;
+use App\Http\Controllers\PilotDataController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProgramController;
 use App\Http\Controllers\PublicIndikatorController;
@@ -33,6 +36,7 @@ Route::get('/rpjmd/indikator/{indikator}', [\App\Http\Controllers\RpjmdContentCo
 Route::get('/sitemap.xml', \App\Http\Controllers\SitemapController::class)->name('sitemap');
 Route::get('/api/cuaca/nias-barat', \App\Http\Controllers\WeatherController::class)->name('weather.nias-barat');
 Route::get('/indikator-publik', [PublicIndikatorController::class, 'index'])->name('indikator.publik');
+Route::get('/kinerja/si-pintar', \App\Http\Controllers\PlanningAnalysisController::class)->name('kinerja.analisis');
 require __DIR__.'/webgis.php';
 Route::get('/bps', [\App\Http\Controllers\BpsController::class, 'index'])->name('bps.index');
 Route::get('/konvergensi-stunting', [\App\Http\Controllers\KonvergensiController::class, 'index'])->name('konvergensi.index');
@@ -40,13 +44,25 @@ Route::get('/api/konvergensi-stunting/ringkasan', [\App\Http\Controllers\Konverg
 Route::get('/bps/tabel/{id}', [\App\Http\Controllers\BpsController::class, 'table'])->whereNumber('id')->name('bps.table');
 
 Route::view('/struktur-hierarki', 'public.empty', ['title' => 'Struktur Hierarki', 'section' => 'Struktur Hierarki'])->name('publik.struktur');
-Route::view('/kinerja/iku-opd', 'public.empty', ['title' => 'IKU OPD', 'section' => 'Kinerja'])->name('publik.iku-opd');
+Route::get('/kinerja/iku-opd', [PublicIndikatorController::class, 'opd'])->name('publik.iku-opd');
 Route::get('/publikasi', [\App\Http\Controllers\PublicationController::class, 'index'])->name('publik.publikasi');
+Route::get('/publikasi/sinkronisasi-pembangunan', \App\Http\Controllers\DevelopmentSynchronizationController::class)->name('publik.sinkronisasi');
+Route::get('/publikasi/data-pasada', [PasadaController::class, 'index'])->name('pasada.index');
+Route::get('/publikasi/data-pasada/{wilayah}/tabel/{id}', [PasadaController::class, 'table'])
+    ->whereIn('wilayah', ['nias-barat', 'sumut'])->whereNumber('id')->name('pasada.table');
+Route::get('/publikasi/data-pilot', [PilotDataController::class, 'index'])->name('pilot.public.index');
+Route::get('/publikasi/data-pilot/unduh/{format}', [PilotDataController::class, 'export'])
+    ->whereIn('format', ['csv', 'json'])->name('pilot.public.export');
 Route::get('/publikasi/{publication}', [\App\Http\Controllers\PublicationController::class, 'show'])->name('publik.publikasi.show');
 Route::middleware(['auth', 'role:super_admin'])->prefix('dashboard/cms')->name('cms.')->group(function () {
     Route::get('/rpjmd', [\App\Http\Controllers\RpjmdContentController::class, 'edit'])->name('rpjmd.edit');
     Route::put('/rpjmd', [\App\Http\Controllers\RpjmdContentController::class, 'update'])->name('rpjmd.update');
     Route::resource('publications', \App\Http\Controllers\PublicationAdminController::class)->except('show');
+    Route::get('/data-pasada', [PasadaController::class, 'admin'])->name('pasada.index');
+    Route::post('/data-pasada', [PasadaController::class, 'refresh'])->name('pasada.refresh');
+    Route::get('/data-pilot', [PilotDataAdminController::class, 'index'])->name('pilot.index');
+    Route::get('/data-pilot/{record}', [PilotDataAdminController::class, 'show'])->name('pilot.show');
+    Route::patch('/data-pilot/{record}', [PilotDataAdminController::class, 'update'])->name('pilot.update');
 });
 
 Route::prefix('jdih')->name('jdih.')->group(function () {
@@ -89,8 +105,10 @@ Route::middleware('auth')->group(function () {
         Route::get('/indikator/{indikator}/kelola', [IndikatorController::class, 'kelola'])->name('indikator.kelola');
         Route::post('/indikator/{indikator}/kelola/{tahun}/target', [IndikatorController::class, 'simpanTarget'])
             ->whereNumber('tahun')->name('indikator.target.simpan');
+    Route::post('/indikator/{indikator}/kelola/{tahun}/{triwulan}/target', [IndikatorController::class, 'simpanTarget'])
+        ->whereNumber('tahun')->where('triwulan', '[1-4]')->name('indikator.target.triwulan');
         Route::post('/indikator/{indikator}/kelola/{tahun}/{triwulan}/realisasi', [IndikatorController::class, 'simpanRealisasi'])
-            ->whereNumber('tahun')->where('triwulan', '[1-4]')->name('indikator.realisasi.simpan');
+        ->whereNumber('tahun')->where('triwulan', '[0-4]')->name('indikator.realisasi.simpan');
 
         // Impor/ekspor massal target & realisasi indikator lewat Excel
         Route::get('/indikator/import', [IndikatorImportController::class, 'form'])->name('indikator.import.form');
