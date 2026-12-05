@@ -13,7 +13,7 @@
         <div class="portal-identity"><span>Badan Perencanaan Pembangunan,<br>Penelitian dan Pengembangan Daerah</span></div>
         <div class="portal-logo-pair">
             <a class="portal-sicerah logo-shimmer-wrapper" href="{{ route('landing') }}">
-                <img src="{{ asset('images/logo-sicerah-emas-transparent.png') }}" alt="SICERAH" width="2172" height="724">
+                <img src="{{ asset('images/logo-sicerah-emas-small.webp') }}" alt="SICERAH" width="2172" height="724" fetchpriority="high" loading="eager">
             </a>
             <img class="portal-cerah-bersinar" src="{{ asset('images/logo-cerah-bersinar.png') }}" alt="Cerah Bersinar">
         </div>

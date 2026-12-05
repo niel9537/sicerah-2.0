@@ -75,7 +75,7 @@
     <div class="flex items-center justify-center h-24 px-5 border-b border-slate-100 bg-white">
         <a href="{{ route($currentRole === 'inspektorat' ? 'prosn.index' : 'dashboard') }}" class="flex items-center justify-center w-full group py-2">
             <div class="logo-shimmer-wrapper rounded-lg bg-white px-2 py-1">
-                <img src="{{ asset('images/logo-sicerah-emas-transparent.png') }}"
+                <img src="{{ asset('images/logo-sicerah-emas-small.webp') }}"
                      alt="SICERAH Nias Barat"
                      class="h-12 w-auto max-w-full object-contain transition-transform group-hover:scale-105">
             </div>

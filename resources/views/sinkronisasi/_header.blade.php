@@ -16,7 +16,7 @@
             <span><small>SUMATERA UTARA</small><strong>RPJMD</strong><b>2025–2029</b></span>
             <span><small>NIAS BARAT</small><strong>RPJMD</strong><b>2025–2029</b></span>
         </div>
-        <img class="sync-leaders" src="{{ asset('images/sinkronisasi/pemimpin-pembangunan.png') }}" alt="Potret olahan Prabowo Subianto, Muhammad Bobby Afif Nasution, dan Eliyunus Waruwu dengan latar transparan" width="2172" height="724" {{ ($compact ?? false) ? 'loading=lazy' : 'fetchpriority=high' }} decoding="async">
+        <img class="sync-leaders" src="{{ asset('images/sinkronisasi/pemimpin-pembangunan.webp') }}" alt="Potret olahan Prabowo Subianto, Muhammad Bobby Afif Nasution, dan Eliyunus Waruwu dengan latar transparan" width="2172" height="724" {{ ($compact ?? false) ? 'loading=lazy' : 'fetchpriority=high' }} decoding="async">
         <div class="sync-leader-labels">
             <div><strong>Prabowo Subianto</strong><span>Presiden Republik Indonesia</span></div>
             <div><strong>Bobby Nasution</strong><span>Gubernur Sumatera Utara</span></div>
