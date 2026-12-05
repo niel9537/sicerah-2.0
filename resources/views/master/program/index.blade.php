@@ -49,9 +49,10 @@
                     <td class="font-medium text-slate-800 max-w-xs">{{ $item->nama }}</td>
                     <td class="text-xs">{{ $item->urusan?->nama ?? '-' }}</td>
                     <td class="text-xs">{{ $item->opd?->nama ?? '-' }}</td>
-                    <td>{{ $item->kegiatans_count }}</td>
+                    <td><a class="text-amber-900 underline" href="{{ route('kegiatan.index', ['program_id' => $item->id]) }}">{{ $item->kegiatans_count }} kegiatan</a></td>
                     <td>
                         <div class="flex items-center gap-1">
+                            <a class="btn-secondary btn-sm" href="{{ route('planning.index', ['program' => $item->id, 'opd' => $item->opd_id, 'urusan' => $item->urusan_id]) }}">RKPD</a>
                             <button @click='$dispatch("open-modal-program-edit-{{ $item->id }}")' class="btn-secondary btn-sm">Ubah</button>
                             <form method="POST" action="{{ route('program.destroy', $item) }}" onsubmit="return confirm('Hapus data program ini?')">
                                 @csrf @method('DELETE')

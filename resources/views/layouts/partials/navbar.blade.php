@@ -17,6 +17,17 @@
 
         {{-- Right Section (Inspired by EGOVERN top-right header) --}}
         <div class="flex items-center gap-2.5 sm:gap-4">
+            <button type="button" onclick="window.toggleAdminTheme()"
+                    class="admin-theme-toggle w-10 h-10 shrink-0 rounded-xl border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-50 transition"
+                    aria-label="Aktifkan mode gelap" title="Aktifkan mode gelap"
+                    x-data="{ dark: document.documentElement.dataset.adminTheme === 'dark' }"
+                    @admin-theme-change.window="dark = $event.detail === 'dark'"
+                    :aria-label="dark ? 'Aktifkan mode terang' : 'Aktifkan mode gelap'"
+                    :title="dark ? 'Aktifkan mode terang' : 'Aktifkan mode gelap'"
+                    :aria-pressed="dark.toString()">
+                <svg class="theme-moon w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 12.8A9 9 0 1111.2 3 7 7 0 0021 12.8z"/></svg>
+                <svg class="theme-sun w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" stroke-width="1.8"/><path stroke-linecap="round" stroke-width="1.8" d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+            </button>
             {{-- Periode aktif --}}
             @php
                 $aktif = \App\Models\Periode::aktif()->orderByDesc('tahun')->orderByDesc('triwulan')->first();

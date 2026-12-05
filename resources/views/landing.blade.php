@@ -1,5 +1,7 @@
 @extends('layouts.public')
 
+@section('page_background', '#FFFFFF')
+
 @section('title', 'SICERAH – Data Pembangunan Nias Barat CERAH')
 @section('meta_description', 'Portal SICERAH Bappelitbangda Kabupaten Nias Barat, Bumi Aekhula. Akses data pembangunan, RPJMD, IKU, IKD, statistik BPS, WebGIS, dan publikasi daerah.')
 
@@ -10,6 +12,7 @@
        1. HERO SECTION (BANNER HORIZONTAL + 4 STATISTIK MENGAMBANG)
        ========================================================================= --}}
     @include('landing._portal-hero')
+    @include('landing._sinkronisasi')
     @if($latestNews ?? null)
         <section class="portal-page publication-home" aria-labelledby="berita-terbaru-title">
             <div class="publication-home-heading">
@@ -19,8 +22,6 @@
             @include('publications._featured', ['publication' => $latestNews, 'heading' => 'h3'])
         </section>
     @endif
-    @include('landing._about-sicerah')
-    @include('landing._konvergensi')
     @include('landing._bps-publications')
     @include('landing._pasada')
 
@@ -502,94 +503,7 @@
                     </div>
                 </div>
 
-                {{-- ================= CARD 2: REALISASI PROGRAM PEMBANGUNAN ================= --}}
-                <div id="kinerja" class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs space-y-4">
-                    {{-- Header Realisasi Program dengan Dropdown Tahun --}}
-                    <div class="flex items-center justify-between gap-3">
-                        <div class="flex items-center gap-2">
-                            <div class="w-7 h-7 rounded-lg bg-amber-50 text-[#D4A017] flex items-center justify-center shrink-0">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                            </div>
-                            <div>
-                                <h3 class="font-black text-[#191716] text-sm">Realisasi Program {{ $tahun }}</h3>
-                            </div>
-                        </div>
-
-                        {{-- Dropdown Tahun --}}
-                        <form method="GET" action="{{ route('landing') }}">
-                            <select name="tahun" onchange="this.form.submit()" class="rounded-xl border border-slate-200 py-1 px-2.5 text-xs text-[#121212] font-bold bg-white focus:border-[#AD1D30] focus:ring-0">
-                                @foreach($tahunRange as $y)
-                                    <option value="{{ $y }}" @selected($tahun === $y)>Tahun {{ $y }}</option>
-                                @endforeach
-                            </select>
-                        </form>
-                    </div>
-
-                    <p class="text-xs text-slate-500 leading-normal">
-                        Evaluasi kinerja pelaksanaan program pembangunan daerah Tahun {{ $tahun }}.
-                    </p>
-
-                    @if($kinerja['has_data'])
-                        {{-- 2 Donut / Circular Gauge Chart (Fisik vs Keuangan) --}}
-                        <div class="grid grid-cols-2 gap-3 pt-2">
-                            {{-- Donut Rata-rata Fisik (Hijau Emerald) --}}
-                            <div class="bg-slate-50/70 rounded-xl p-3.5 text-center flex flex-col items-center">
-                                <div class="relative w-20 h-20 flex items-center justify-center">
-                                    <svg class="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
-                                        <path class="text-slate-200" stroke-width="3.5" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
-                                        <path class="text-amber-500 transition-all duration-1000 ease-out" stroke-dasharray="{{ min(100, $kinerja['rata_fisik']) }}, 100" stroke-width="3.5" stroke-linecap="round" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
-                                    </svg>
-                                    <span class="absolute text-sm font-black text-[#121212]">{{ number_format($kinerja['rata_fisik'], 1, ',', '.') }}%</span>
-                                </div>
-                                <p class="text-xs font-bold text-slate-700 mt-2">Rata-rata Fisik</p>
-                            </div>
-
-                            {{-- Donut Rata-rata Keuangan (Merah Crimson Elegan) --}}
-                            <div class="bg-slate-50/70 rounded-xl p-3.5 text-center flex flex-col items-center">
-                                <div class="relative w-20 h-20 flex items-center justify-center">
-                                    <svg class="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
-                                        <path class="text-slate-200" stroke-width="3.5" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
-                                        <path class="text-[#DC2626] transition-all duration-1000 ease-out" stroke-dasharray="{{ min(100, $kinerja['rata_keuangan']) }}, 100" stroke-width="3.5" stroke-linecap="round" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
-                                    </svg>
-                                    <span class="absolute text-sm font-black text-[#861827]">{{ number_format($kinerja['rata_keuangan'], 1, ',', '.') }}%</span>
-                                </div>
-                                <p class="text-xs font-bold text-slate-700 mt-2">Rata-rata Keuangan</p>
-                            </div>
-                        </div>
-
-                        {{-- Line Chart Interaktif: Tren Realisasi Kumulatif --}}
-                        <div class="pt-3 border-t border-slate-100">
-                            <div class="flex items-center justify-between gap-2 mb-2">
-                                <p class="text-xs font-black text-[#191716]">Tren Realisasi Kumulatif {{ $tahun }}</p>
-                                <div class="flex items-center gap-3 text-[10px] font-bold">
-                                    <span class="inline-flex items-center gap-1 text-amber-700">
-                                        <span class="w-2 h-2 rounded-full bg-amber-500"></span> Fisik
-                                    </span>
-                                    <span class="inline-flex items-center gap-1 text-[#DC2626]">
-                                        <span class="w-2 h-2 rounded-full bg-[#DC2626]"></span> Keuangan
-                                    </span>
-                                </div>
-                            </div>
-                            <div class="h-44 relative">
-                                <canvas id="chartKumulatifLanding"></canvas>
-                            </div>
-                        </div>
-                    @else
-                        {{-- Empty State jika data tahun terkait belum diinput (Sesuai Arahan User Poin 8) --}}
-                        <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-5 text-center my-3">
-                            <div class="w-10 h-10 rounded-xl bg-amber-50 text-[#D4A017] mx-auto flex items-center justify-center mb-2">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                            </div>
-                            <p class="text-xs font-extrabold text-[#121212]">Data Evaluasi {{ $tahun }} Belum Tersedia</p>
-                            <p class="text-[11px] text-slate-500 mt-1 leading-normal">
-                                Pelaksanaan evaluasi program pembangunan tahun {{ $tahun }} belum diinput oleh perangkat daerah.
-                            </p>
-                            <a href="{{ route('landing', ['tahun' => 2025]) }}" class="inline-block mt-3 px-3.5 py-1.5 rounded-lg bg-[#861827] text-white text-[11px] font-bold hover:bg-[#68121D] transition">
-                                Lihat Data Tahun 2025 →
-                            </a>
-                        </div>
-                    @endif
-                </div>
+                @include('landing._planning-summary')
 
             </div>
         </div>
@@ -663,55 +577,7 @@
             </div>
         </div>
 
-        {{-- 4 Bidang Kerja Teknis Bappelitbangda --}}
-        <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {{-- Bidang 1 --}}
-            <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs hover:shadow-md transition-all">
-                <div class="w-10 h-10 rounded-xl bg-red-50 text-[#AD1D30] flex items-center justify-center font-black text-sm mb-3.5 border border-red-100">
-                    I
-                </div>
-                <h4 class="font-extrabold text-[#191716] text-sm leading-snug">Perencanaan, Pengendalian & Evaluasi (PPEPD)</h4>
-                <p class="text-xs text-slate-500 mt-2 leading-relaxed">
-                    Penyusunan dokumen RPJMD, RKPD, harmonisasi Renja OPD, serta evaluasi capaian kinerja pembangunan daerah secara periodik.
-                </p>
-            </div>
-
-            {{-- Bidang 2 --}}
-            <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs hover:shadow-md transition-all">
-                <div class="w-10 h-10 rounded-xl bg-amber-50 text-[#D4A017] flex items-center justify-center font-black text-sm mb-3.5 border border-amber-100">
-                    II
-                </div>
-                <h4 class="font-extrabold text-[#191716] text-sm leading-snug">Perekonomian, SDA & Kewilayahan (PSDAIK)</h4>
-                <p class="text-xs text-slate-500 mt-2 leading-relaxed">
-                    Perencanaan sektor pertanian, perikanan, pariwisata, ketahanan pangan, penataan ruang, dan infrastruktur strategis wilayah.
-                </p>
-            </div>
-
-            {{-- Bidang 3 --}}
-            <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs hover:shadow-md transition-all">
-                <div class="w-10 h-10 rounded-xl bg-red-50 text-[#AD1D30] flex items-center justify-center font-black text-sm mb-3.5 border border-red-100">
-                    III
-                </div>
-                <h4 class="font-extrabold text-[#191716] text-sm leading-snug">Pemerintahan & Pembangunan Manusia (PPM)</h4>
-                <p class="text-xs text-slate-500 mt-2 leading-relaxed">
-                    Peningkatan IPM, akses layanan pendidikan berkualitas, jaminan kesehatan semesta (UHC), penurunan kemiskinan, dan stunting.
-                </p>
-            </div>
-
-            {{-- Bidang 4 --}}
-            <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs hover:shadow-md transition-all">
-                <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center font-black text-sm mb-3.5 border border-amber-100">
-                    IV
-                </div>
-                <h4 class="font-extrabold text-[#191716] text-sm leading-snug">Penelitian & Pengembangan (Litbang)</h4>
-                <p class="text-xs text-slate-500 mt-2 leading-relaxed">
-                    Kajian riset terapan, penjaringan inovasi daerah (Inovasi Nias Barat), studi kelayakan program, dan pemanfaatan iptek daerah.
-                </p>
-            </div>
-        </div>
-
     </section>
-    @include('landing._sinkronisasi')
     <section class="mission-section" aria-label="Visi dan misi daerah">
         {{-- Visi & Misi Pemerintah Kabupaten Nias Barat --}}
         <div id="visi-misi">
@@ -719,7 +585,7 @@
                 $rpjmd = app(\App\Services\RpjmdContent::class)->get();
                 $hierarchyRows = app(\App\Services\RpjmdHierarchy::class)->present($rpjmd);
             @endphp
-            @include('rpjmd._hierarchy', compact('rpjmd', 'hierarchyRows'))
+            @include('rpjmd._hierarchy', ['rpjmd' => $rpjmd, 'hierarchyRows' => $hierarchyRows, 'compactWheel' => true])
             <div class="mission-legal text-xs text-slate-500 leading-relaxed">
                 <p class="font-bold text-[#191716] mb-1">Dasar Hukum</p>
                 <p>Peraturan Daerah Kabupaten Nias Barat Nomor 5 Tahun 2025 tentang Rencana Pembangunan Jangka Menengah Daerah Tahun 2025&ndash;2029, ditetapkan pada 19 Agustus 2025.</p>
@@ -1102,105 +968,5 @@
         };
     };
 
-    // Inisialisasi Line Chart Kumulatif Kinerja Daerah
-    document.addEventListener('DOMContentLoaded', function () {
-        const kumulatifCanvas = document.getElementById('chartKumulatifLanding');
-        if (kumulatifCanvas && typeof Chart !== 'undefined') {
-            const labels = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
-            
-            // Buat kurva kumulatif interpolasi bulanan berdasarkan realisasi triwulan
-            @php
-                $twFisik = $tren['fisik'] ?? [8.5, 19.2, 38.6, 54.0];
-                $twKeuangan = $tren['keuangan'] ?? [6.5, 11.6, 32.4, 69.8];
-            @endphp
-            
-            const fisikData = [
-                {{ round(($twFisik[0] ?? 0) * 0.3, 1) }},
-                {{ round(($twFisik[0] ?? 0) * 0.65, 1) }},
-                {{ $twFisik[0] ?? 8.5 }},
-                {{ round(($twFisik[0] ?? 8.5) + (($twFisik[1] ?? 19.2) - ($twFisik[0] ?? 8.5)) * 0.33, 1) }},
-                {{ round(($twFisik[0] ?? 8.5) + (($twFisik[1] ?? 19.2) - ($twFisik[0] ?? 8.5)) * 0.66, 1) }},
-                {{ $twFisik[1] ?? 19.2 }},
-                {{ round(($twFisik[1] ?? 19.2) + (($twFisik[2] ?? 38.6) - ($twFisik[1] ?? 19.2)) * 0.33, 1) }},
-                {{ round(($twFisik[1] ?? 19.2) + (($twFisik[2] ?? 38.6) - ($twFisik[1] ?? 19.2)) * 0.66, 1) }},
-                {{ $twFisik[2] ?? 38.6 }},
-                {{ round(($twFisik[2] ?? 38.6) + (($twFisik[3] ?? 54.0) - ($twFisik[2] ?? 38.6)) * 0.33, 1) }},
-                {{ round(($twFisik[2] ?? 38.6) + (($twFisik[3] ?? 54.0) - ($twFisik[2] ?? 38.6)) * 0.66, 1) }},
-                {{ $twFisik[3] ?? 54.0 }}
-            ];
-
-            const keuanganData = [
-                {{ round(($twKeuangan[0] ?? 0) * 0.25, 1) }},
-                {{ round(($twKeuangan[0] ?? 0) * 0.6, 1) }},
-                {{ $twKeuangan[0] ?? 6.5 }},
-                {{ round(($twKeuangan[0] ?? 6.5) + (($twKeuangan[1] ?? 11.6) - ($twKeuangan[0] ?? 6.5)) * 0.33, 1) }},
-                {{ round(($twKeuangan[0] ?? 6.5) + (($twKeuangan[1] ?? 11.6) - ($twKeuangan[0] ?? 6.5)) * 0.66, 1) }},
-                {{ $twKeuangan[1] ?? 11.6 }},
-                {{ round(($twKeuangan[1] ?? 11.6) + (($twKeuangan[2] ?? 32.4) - ($twKeuangan[1] ?? 11.6)) * 0.33, 1) }},
-                {{ round(($twKeuangan[1] ?? 11.6) + (($twKeuangan[2] ?? 32.4) - ($twKeuangan[1] ?? 11.6)) * 0.66, 1) }},
-                {{ $twKeuangan[2] ?? 32.4 }},
-                {{ round(($twKeuangan[2] ?? 32.4) + (($twKeuangan[3] ?? 69.8) - ($twKeuangan[2] ?? 32.4)) * 0.33, 1) }},
-                {{ round(($twKeuangan[2] ?? 32.4) + (($twKeuangan[3] ?? 69.8) - ($twKeuangan[2] ?? 32.4)) * 0.66, 1) }},
-                {{ $twKeuangan[3] ?? 69.8 }}
-            ];
-
-            new Chart(kumulatifCanvas, {
-                type: 'line',
-                data: {
-                    labels: labels,
-                    datasets: [
-                        {
-                            label: 'Realisasi Fisik',
-                            data: fisikData,
-                            borderColor: '#D4A017',
-                            backgroundColor: 'rgba(16, 185, 129, 0.08)',
-                            fill: true,
-                            tension: 0.35,
-                            borderWidth: 2.5,
-                            pointRadius: 3,
-                            pointHoverRadius: 5,
-                            pointBackgroundColor: '#D4A017'
-                        },
-                        {
-                            label: 'Realisasi Keuangan',
-                            data: keuanganData,
-                            borderColor: '#DC2626',
-                            backgroundColor: 'rgba(220, 38, 38, 0.08)',
-                            fill: true,
-                            tension: 0.35,
-                            borderWidth: 2.5,
-                            pointRadius: 3,
-                            pointHoverRadius: 5,
-                            pointBackgroundColor: '#DC2626'
-                        }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    interaction: { mode: 'index', intersect: false },
-                    plugins: {
-                        legend: { display: false },
-                        tooltip: {
-                            callbacks: {
-                                label: (ctx) => `${ctx.dataset.label}: ${ctx.parsed.y}%`
-                            }
-                        }
-                    },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            max: 100,
-                            ticks: { callback: (v) => v + '%' },
-                            grid: { color: 'rgba(226, 232, 240, 0.6)' }
-                        },
-                        x: {
-                            grid: { display: false }
-                        }
-                    }
-                }
-            });
-        }
-    });
 </script>
 @endpush

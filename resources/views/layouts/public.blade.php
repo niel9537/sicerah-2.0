@@ -24,12 +24,12 @@
             --sc-navy-dark: #121212;
             --sc-gold: #D4A017;
             --sc-gold-light: #FFDA65;
-            --sc-bg: #FBF8F4;
+            --sc-bg: @yield('page_background', '#FBF8F4');
         }
         html, body {
             font-family: 'Plus Jakarta Sans', Inter, ui-sans-serif, system-ui, sans-serif;
             font-style: normal;
-            background-color: #FBF8F4;
+            background-color: var(--sc-bg);
             color: #121212;
             overflow-x: clip;
         }
@@ -123,7 +123,7 @@
     </style>
     <link rel="stylesheet" href="{{ asset('assets/sicerah-motion.css') }}?v={{ filemtime(public_path('assets/sicerah-motion.css')) }}">
 </head>
-<body class="antialiased bg-[#FBF8F4] text-[#121212] pb-20 lg:pb-0 selection:bg-[#D4A017] selection:text-white">
+<body class="antialiased text-[#121212] pb-20 lg:pb-0 selection:bg-[#D4A017] selection:text-white">
     @include('layouts.partials.page-loader')
 
     @include('layouts.partials.public-header')
@@ -161,6 +161,7 @@
             elements.forEach((element) => observer.observe(element));
         });
     </script>
+    <x-sicerah-mascot />
     @stack('scripts')
 </body>
 </html>

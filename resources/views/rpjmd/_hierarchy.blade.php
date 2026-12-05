@@ -9,7 +9,10 @@
     ];
     $art = [$art[1], $art[2], $art[3], $art[4], $art[0]];
 @endphp
-<section class="mission-landscape" aria-label="Visi dan lima misi pembangunan">
+@if($compactWheel ?? false)
+    @include('landing._mission-wheel')
+@endif
+<section class="mission-landscape {{ ($compactWheel ?? false) ? 'mission-dialogs-only' : '' }}" aria-label="Visi dan lima misi pembangunan">
     <div class="mission-inner"><div class="mission-intro"><p>ARAH PEMBANGUNAN NIAS BARAT</p><h2>{{ $rpjmd['visi'] }}</h2><span>Cerdas, Sejahtera, dan Sehat</span><p class="mission-instruction">Pilih misi untuk melihat tujuan, sasaran, indikator, dan target pembangunan.</p></div>
     <div class="mission-grid">
     @foreach($rpjmd['pairs'] as $pair)

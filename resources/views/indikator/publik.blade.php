@@ -98,8 +98,8 @@
 
         @if($jenis === 'IKD' && isset($counts['IKD_ASPEK']))
             <nav class="flex flex-wrap gap-2 px-4 pt-4" aria-label="Bagian Bank Data IKD">
-                @foreach(['' => ['Semua entri', 'IKD'], 'IKD' => ['IKD per aspek', 'IKD_ASPEK'], 'IKK' => ['IKK per urusan', 'IKK']] as $key => [$label, $count])
-                    <a href="{{ route('indikator.publik', ['jenis' => 'IKD', 'bagian' => $key ?: null, 'tahun' => $tahun, 'q' => $q ?: null]) }}"
+                @foreach(['' => ['Semua entri IKD dan IKK', 'BANK_TOTAL'], 'IKD' => ['IKD per aspek', 'IKD_ASPEK'], 'IKK' => ['IKK per urusan', 'IKK']] as $key => [$label, $count])
+                    <a href="{{ route('indikator.publik', ['jenis' => 'IKD', 'bagian' => $key ?: 'SEMUA', 'tahun' => $tahun, 'q' => $q ?: null]) }}"
                        class="px-3 py-2 rounded-lg text-xs font-semibold {{ $bagian === $key ? 'bg-red-50 text-[#861827]' : 'bg-slate-100 text-slate-600' }}"
                        @if($bagian === $key) aria-current="page" @endif>
                         {{ $label }} <span class="ml-1 font-bold tabular-nums">{{ number_format($counts[$count]) }}</span>
@@ -112,7 +112,7 @@
         <form method="GET" class="p-4 sm:p-5 flex flex-col sm:flex-row gap-3">
             @if($lingkup)<input type="hidden" name="lingkup" value="{{ $lingkup }}">@endif
             <input type="hidden" name="jenis" value="{{ $jenis }}">
-            @if($bagian)<input type="hidden" name="bagian" value="{{ $bagian }}">@endif
+            @if($jenis === 'IKD')<input type="hidden" name="bagian" value="{{ $bagian ?: 'SEMUA' }}">@endif
 
             {{-- Search --}}
             <div class="relative flex-1">

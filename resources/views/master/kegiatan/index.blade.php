@@ -29,7 +29,7 @@
             <select name="program_id" class="select" onchange="this.form.submit()">
                 <option value="">Semua Program</option>
                 @foreach($programList as $p)
-                    <option value="{{ $p->id }}" @selected($programId == $p->id)>{{ $p->nama }}</option>
+                    <option value="{{ $p->id }}" @selected($programId == $p->id)>{{ $p->kode }} · {{ $p->nama }} · {{ $p->opd?->nama }}</option>
                 @endforeach
             </select>
             <button type="submit" class="btn-secondary justify-center">Filter</button>
@@ -40,8 +40,8 @@
                 <tr>
                     <td><span class="badge-maroon">{{ $item->kode ?? '-' }}</span></td>
                     <td class="font-medium text-slate-800 max-w-sm">{{ $item->nama }}</td>
-                    <td class="text-xs">{{ $item->program?->nama ?? '-' }}</td>
-                    <td>{{ $item->sub_kegiatans_count }}</td>
+                    <td class="text-xs">{{ $item->program?->nama ?? '-' }}<span class="block text-slate-500">{{ $item->program?->opd?->nama }}</span></td>
+                    <td><a class="text-amber-900 underline" href="{{ route('subkegiatan.index', ['kegiatan_id' => $item->id]) }}">{{ $item->sub_kegiatans_count }} subkegiatan</a></td>
                     <td>
                         <div class="flex items-center gap-1">
                             <button @click='$dispatch("open-modal-kegiatan-edit-{{ $item->id }}")' class="btn-secondary btn-sm">Ubah</button>

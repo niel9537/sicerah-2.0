@@ -7,7 +7,7 @@
     if ($parameters) $canonical .= '?'.http_build_query($parameters);
     $title = trim(strip_tags(html_entity_decode($__env->yieldContent('title', 'SICERAH Nias Barat'), ENT_QUOTES, 'UTF-8'))).' | Bappelitbangda Nias Barat';
     $description = trim(strip_tags(html_entity_decode($__env->yieldContent('meta_description', config('seo.description')), ENT_QUOTES, 'UTF-8')));
-    $image = html_entity_decode($__env->yieldContent('meta_image', $base.'/images/logo-sicerah-emas.webp'), ENT_QUOTES, 'UTF-8');
+    $image = html_entity_decode($__env->yieldContent('meta_image', $base.'/images/logo-sicerah-emas-transparent.png'), ENT_QUOTES, 'UTF-8');
     $indexable = !request()->routeIs('publik.struktur', 'publik.iku-opd') && !request()->filled('q');
     $graph = [
         ['@type' => 'GovernmentOrganization', '@id' => $base.'/#organization', 'name' => 'Bappelitbangda Kabupaten Nias Barat', 'alternateName' => ['Bappelitbangda Nias Barat', 'Bappelitbang Nias Barat'], 'description' => 'Badan Perencanaan Pembangunan, Penelitian dan Pengembangan Daerah Kabupaten Nias Barat, Sumatera Utara.', 'url' => $base.'/', 'logo' => $base.'/images/logo.png', 'areaServed' => ['@type' => 'AdministrativeArea', 'name' => 'Kabupaten Nias Barat']],

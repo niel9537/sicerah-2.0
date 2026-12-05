@@ -5,17 +5,28 @@ namespace App\Http\Controllers;
 use App\Models\Opd;
 use App\Models\Program;
 use App\Models\SubKegiatan;
+use App\Services\PlanningRegister;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class RealisasiKinerjaController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request, PlanningRegister $planning): View|RedirectResponse
     {
         $tahun     = (int) $request->input('tahun', now()->year);
         $triwulan  = (int) $request->input('triwulan', 4);
-        $opdId     = $request->input('opd_id');
+        $operator  = $request->user()->role === 'operator_opd';
+        $opdId     = $operator ? $request->user()->opd_id : $request->input('opd_id');
+        abort_if($operator && ! $opdId, 403);
         $programId = $request->input('program_id');
+        if (! $request->boolean('entri')
+            && in_array($request->user()->role, ['super_admin', 'admin_bappeda', 'verifikator', 'operator_opd', 'pimpinan'], true)
+            && $planning->publicPeriod($tahun)) {
+            return redirect()->route('planning.index', array_filter([
+                'tahun' => $tahun, 'triwulan' => $request->input('triwulan'), 'opd' => $opdId, 'program' => $programId,
+            ]));
+        }
 
         $subKegiatans = SubKegiatan::query()
             ->with([

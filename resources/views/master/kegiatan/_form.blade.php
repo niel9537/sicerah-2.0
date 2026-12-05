@@ -10,7 +10,7 @@
             <select name="program_id" required class="select">
                 <option value="">— Pilih Program —</option>
                 @foreach($programList as $p)
-                    <option value="{{ $p->id }}" @selected(old('program_id', $kegiatan->program_id ?? null) == $p->id)>{{ $p->nama }}</option>
+                    <option value="{{ $p->id }}" @selected(old('program_id', $kegiatan->program_id ?? null) == $p->id)>{{ $p->kode }} · {{ $p->nama }} · {{ $p->opd?->nama }}</option>
                 @endforeach
             </select>
         </div>

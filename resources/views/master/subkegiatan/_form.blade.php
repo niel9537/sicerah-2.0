@@ -10,7 +10,7 @@
             <select name="kegiatan_id" required class="select">
                 <option value="">— Pilih Kegiatan —</option>
                 @foreach($kegiatanList as $k)
-                    <option value="{{ $k->id }}" @selected(old('kegiatan_id', $subkegiatan->kegiatan_id ?? null) == $k->id)>{{ Str::limit($k->nama, 50) }}</option>
+                    <option value="{{ $k->id }}" @selected(old('kegiatan_id', $subkegiatan->kegiatan_id ?? null) == $k->id)>{{ $k->kode }} · {{ $k->nama }} · {{ $k->program?->opd?->nama }}</option>
                 @endforeach
             </select>
         </div>

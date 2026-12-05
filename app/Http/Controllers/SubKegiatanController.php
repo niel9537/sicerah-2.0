@@ -10,6 +10,7 @@ use App\Traits\HasFlashMessage;
 use App\Traits\LogsAudit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class SubKegiatanController extends Controller
@@ -22,14 +23,14 @@ class SubKegiatanController extends Controller
         $kegiatanId= $request->input('kegiatan_id');
 
         $items = SubKegiatan::query()
-            ->with('kegiatan.program')
-            ->when($q, fn ($query) => $query->where('nama', 'like', "%{$q}%")->orWhere('kode', 'like', "%{$q}%"))
+            ->with('kegiatan.program.opd')
+            ->when($q !== '', fn ($query) => $query->where(fn ($search) => $search->where('nama', 'like', "%{$q}%")->orWhere('kode', 'like', "%{$q}%")))
             ->when($kegiatanId, fn ($query) => $query->where('kegiatan_id', $kegiatanId))
             ->orderBy('kode')
             ->paginate(10)
             ->withQueryString();
 
-        $kegiatanList = Kegiatan::orderBy('nama')->get();
+        $kegiatanList = Kegiatan::with('program.opd')->orderBy('nama')->get();
 
         return view('master.subkegiatan.index', compact('items', 'q', 'kegiatanId', 'kegiatanList'));
     }
@@ -44,8 +45,12 @@ class SubKegiatanController extends Controller
 
     public function update(UpdateSubKegiatanRequest $request, SubKegiatan $subkegiatan): RedirectResponse
     {
+        $subkegiatan->fill($request->validated());
+        if ($subkegiatan->isDirty(['kode', 'kegiatan_id']) && DB::table('planning_scopes')->where('subkegiatan_id', $subkegiatan->id)->exists()) {
+            return $this->flashError('Kode dan kegiatan induk subkegiatan ini terikat pada dokumen perencanaan.');
+        }
         $dataLama = $subkegiatan->getOriginal();
-        $subkegiatan->update($request->validated());
+        $subkegiatan->save();
         $this->logAudit('update', $subkegiatan, $dataLama);
 
         return $this->redirectSuccess('subkegiatan.index', 'Data Sub Kegiatan berhasil diperbarui.');
@@ -53,8 +58,9 @@ class SubKegiatanController extends Controller
 
     public function destroy(SubKegiatan $subkegiatan): RedirectResponse
     {
-        if ($subkegiatan->targetTahunans()->exists() || $subkegiatan->realisasiTriwulanans()->exists()) {
-            return $this->flashError('Sub Kegiatan tidak dapat dihapus karena sudah memiliki target/realisasi terkait.');
+        if ($subkegiatan->targetTahunans()->exists() || $subkegiatan->realisasiTriwulanans()->exists()
+            || $subkegiatan->evaluasiRenjas()->exists() || DB::table('planning_scopes')->where('subkegiatan_id', $subkegiatan->id)->exists()) {
+            return $this->flashError('Subkegiatan masih digunakan oleh target, realisasi, atau dokumen perencanaan.');
         }
 
         $dataLama = $subkegiatan->getOriginal();

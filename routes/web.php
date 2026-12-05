@@ -31,6 +31,12 @@ use Illuminate\Support\Facades\Route;
 // capaian IKU, dasbor kinerja ringkas, indikator makro daerah, JDIH, dan
 // profil Bappelitbangda kepada siapa saja tanpa perlu masuk ke sistem.
 Route::get('/', [LandingController::class, 'index'])->name('landing');
+Route::get('/spasial/pojok-warga', [\App\Http\Controllers\CitizenProposalController::class, 'index'])->name('citizen.index');
+Route::post('/spasial/pojok-warga', [\App\Http\Controllers\CitizenProposalController::class, 'store'])->middleware('throttle:5,60')->name('citizen.store');
+Route::get('/spasial/pojok-warga/{proposal}', [\App\Http\Controllers\CitizenProposalController::class, 'show'])->whereNumber('proposal')->name('citizen.show');
+Route::post('/spasial/pojok-warga/{proposal}/komentar', [\App\Http\Controllers\CitizenProposalController::class, 'comment'])->middleware('throttle:10,60')->whereNumber('proposal')->name('citizen.comment');
+Route::post('/api/asisten-indikator', \App\Http\Controllers\IndicatorAssistantController::class)
+    ->middleware('throttle:10,1')->name('indikator.assistant');
 Route::get('/rpjmd/visi-misi', [\App\Http\Controllers\RpjmdContentController::class, 'show'])->name('publik.rpjmd');
 Route::get('/rpjmd/indikator/{indikator}', [\App\Http\Controllers\RpjmdContentController::class, 'indicator'])->whereNumber('indikator')->name('publik.rpjmd.indikator');
 Route::get('/sitemap.xml', \App\Http\Controllers\SitemapController::class)->name('sitemap');
@@ -54,7 +60,14 @@ Route::get('/publikasi/data-pilot', [PilotDataController::class, 'index'])->name
 Route::get('/publikasi/data-pilot/unduh/{format}', [PilotDataController::class, 'export'])
     ->whereIn('format', ['csv', 'json'])->name('pilot.public.export');
 Route::get('/publikasi/{publication}', [\App\Http\Controllers\PublicationController::class, 'show'])->name('publik.publikasi.show');
+Route::middleware(['auth', 'role:super_admin,admin_bappeda'])->prefix('dashboard/cms')->name('cms.')->group(function () {
+    Route::get('/pojok-warga', [\App\Http\Controllers\CitizenProposalAdminController::class, 'index'])->name('citizen.index');
+    Route::patch('/pojok-warga/usulan/{proposal}', [\App\Http\Controllers\CitizenProposalAdminController::class, 'proposal'])->name('citizen.proposal');
+    Route::patch('/pojok-warga/komentar/{comment}', [\App\Http\Controllers\CitizenProposalAdminController::class, 'comment'])->name('citizen.comment');
+});
 Route::middleware(['auth', 'role:super_admin'])->prefix('dashboard/cms')->name('cms.')->group(function () {
+    Route::get('/beranda-perencanaan', [\App\Http\Controllers\PlanningPublicContentController::class, 'edit'])->name('planning.edit');
+    Route::put('/beranda-perencanaan', [\App\Http\Controllers\PlanningPublicContentController::class, 'update'])->name('planning.update');
     Route::get('/rpjmd', [\App\Http\Controllers\RpjmdContentController::class, 'edit'])->name('rpjmd.edit');
     Route::put('/rpjmd', [\App\Http\Controllers\RpjmdContentController::class, 'update'])->name('rpjmd.update');
     Route::resource('publications', \App\Http\Controllers\PublicationAdminController::class)->except('show');
@@ -72,6 +85,16 @@ Route::prefix('jdih')->name('jdih.')->group(function () {
 Route::middleware('auth')->group(function () {
 
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
+    foreach (['documents', 'evaluation', 'reports', 'data'] as $section) {
+        Route::get('/perencanaan/menu/'.$section, function () use ($section) {
+            return view('planning.section', ['section' => config('planning_navigation.'.$section)]);
+        })->middleware($section === 'data'
+            ? 'role:super_admin,admin_bappeda'
+            : 'role:super_admin,admin_bappeda,verifikator,operator_opd,pimpinan')
+            ->name('planning.'.$section);
+    }
+    Route::get('/perencanaan', [\App\Http\Controllers\PlanningRegisterController::class, 'index'])
+        ->middleware('role:super_admin,admin_bappeda,verifikator,operator_opd,pimpinan')->name('planning.index');
 
     Route::get('/profile',    [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile',  [ProfileController::class, 'update'])->name('profile.update');
@@ -79,6 +102,16 @@ Route::middleware('auth')->group(function () {
 
     /* ---------------- Master Data ---------------- */
     Route::middleware('role:super_admin,admin_bappeda')->group(function () {
+        Route::prefix('dashboard/perencanaan/impor')->name('planning.import.')->group(function () {
+            Route::get('/', [\App\Http\Controllers\PlanningImportController::class, 'index'])->name('index');
+            Route::post('/', [\App\Http\Controllers\PlanningImportController::class, 'store'])->name('store');
+            Route::get('/{document}', [\App\Http\Controllers\PlanningImportController::class, 'show'])->whereNumber('document')->name('show');
+            Route::get('/baris/{row}', [\App\Http\Controllers\PlanningImportController::class, 'row'])->whereNumber('row')->name('row');
+        });
+        Route::patch('/dashboard/perencanaan/indikator/{indicator}', [\App\Http\Controllers\PlanningImportController::class, 'updateIndicator'])
+            ->whereNumber('indicator')->name('planning.indicator.update');
+        Route::post('/dashboard/perencanaan/indikator/{indicator}/pemetaan', [\App\Http\Controllers\PlanningImportController::class, 'mapIndicator'])
+            ->whereNumber('indicator')->name('planning.indicator.map');
         Route::resource('opd', OpdController::class)->only(['index', 'store', 'update', 'destroy']);
         Route::resource('urusan', UrusanController::class)->only(['index', 'store', 'update', 'destroy']);
         Route::resource('program', ProgramController::class)->only(['index', 'store', 'update', 'destroy']);

@@ -10,20 +10,20 @@ use App\Models\RpjmdIndicatorSource;
 use App\Models\SubKegiatan;
 use App\Models\TargetTahunan;
 use App\Services\IndicatorDataService;
+use App\Services\PlanningRegister;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function __invoke(Request $request, IndicatorDataService $indicatorData): View
+    public function __invoke(Request $request, IndicatorDataService $indicatorData, ?PlanningRegister $planning = null): View
     {
         $tahun = (int) $request->input('tahun', now()->year);
         $sumber = ! Indikator::catalogReady() && RpjmdIndicatorSource::tersedia() ? RpjmdIndicatorSource::query() : null;
         $bank = Indikator::aktif()->katalogBankData();
-        $jumlahIkd = $sumber ? (clone $sumber)->ikd()->count() : 0;
-        $pakaiBankLama = ! $jumlahIkd && (clone $bank)->bankData()->exists();
-        $jumlahIkk = $sumber && ! $pakaiBankLama ? (clone $sumber)->ikk()->count() : 0;
-        $jumlahIkk = $jumlahIkk ?: (clone $bank)->ikk()->count();
+        $pakaiBank = (clone $bank)->exists();
+        $jumlahIkd = $pakaiBank ? (clone $bank)->ikd()->count() : ($sumber ? (clone $sumber)->ikd()->daerah()->count() : 0);
+        $jumlahIkk = $pakaiBank ? (clone $bank)->ikk()->count() : ($sumber ? (clone $sumber)->ikk()->daerah()->count() : 0);
         $ikuSources = $sumber ? (clone $sumber)->iku()->daerah()
             ->with(['indikator.targets', 'indikator.realisasis'])->orderBy('baris')->get() : collect();
         $totalSumber = $sumber?->count() ?? 0;
@@ -32,28 +32,21 @@ class DashboardController extends Controller
         $stats = [
             'total_rpjmd' => $totalSumber ?: Indikator::aktif()->count(),
             'iku'         => $ikuSources->count() ?: Indikator::aktif()->ikuDaerah()->count(),
-            'ikd'         => $jumlahIkd ? $jumlahIkd + $jumlahIkk : $bank->count(),
+            'ikd'         => $jumlahIkd + $jumlahIkk,
             'ikk'         => $jumlahIkk,
             'lkpj'        => Lkpj::where('tahun', $tahun)->count(),
             'evaluasi'    => EvaluasiRenja::whereHas('periode', fn ($q) => $q->where('tahun', $tahun))->count(),
         ];
 
-        // Overview sebaran indikator RPJMD per lingkup dan kelompok
+        // Ringkasan indikator RPJMD per lingkup
         $indicatorOverview = $totalSumber ? [
             'total'   => $stats['total_rpjmd'],
             'daerah'  => RpjmdIndicatorSource::whereNull('perangkat_daerah')->count(),
             'opd'     => RpjmdIndicatorSource::whereNotNull('perangkat_daerah')->count(),
-            'groups'  => RpjmdIndicatorSource::whereNotNull('kelompok')
-                ->groupBy('kelompok')
-                ->selectRaw('kelompok, count(*) as aggregate')
-                ->orderByDesc('aggregate')
-                ->pluck('aggregate', 'kelompok'),
         ] : [
             'total' => $stats['total_rpjmd'],
             'daerah' => Indikator::aktif()->lingkupDaerah()->count(),
             'opd' => Indikator::aktif()->lingkupOpd()->count(),
-            'groups' => Indikator::aktif()->whereNotNull('aspek')->groupBy('aspek')
-                ->selectRaw('aspek, count(*) as aggregate')->orderByDesc('aggregate')->pluck('aggregate', 'aspek'),
         ];
 
         // 12 IKU Daerah untuk sorotan utama kinerja RPJMD
@@ -76,6 +69,12 @@ class DashboardController extends Controller
         foreach ([1, 2, 3, 4] as $tw) {
             $chart['target'][]    = round($totalTarget / 1_000_000, 0);
             $chart['realisasi'][] = round(RealisasiTriwulanan::forPeriode($tahun, $tw)->sum('realisasi_anggaran') / 1_000_000, 0);
+        }
+        $rkpd = in_array($request->user()?->role, ['super_admin', 'admin_bappeda', 'verifikator', 'pimpinan'], true)
+            ? ($planning ?? app(PlanningRegister::class))->district($tahun) : null;
+        if ($rkpd && $rkpd['budget'] !== null) {
+            $chart['target'] = array_fill(0, 4, round((float) $rkpd['budget'] / 1_000_000, 2));
+            $chart['realisasi'] = array_values(array_map(fn ($amount) => $amount === null ? null : round((float) $amount / 1_000_000, 2), $rkpd['quarters']));
         }
 
         // Aktivitas terbaru
@@ -100,7 +99,8 @@ class DashboardController extends Controller
             'tahun',
             'terakhirDiperbarui',
             'indicatorOverview',
-            'macroHighlights'
+            'macroHighlights',
+            'rkpd'
         ));
     }
 }

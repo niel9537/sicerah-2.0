@@ -29,7 +29,7 @@
             <select name="kegiatan_id" class="select" onchange="this.form.submit()">
                 <option value="">Semua Kegiatan</option>
                 @foreach($kegiatanList as $k)
-                    <option value="{{ $k->id }}" @selected($kegiatanId == $k->id)>{{ Str::limit($k->nama, 40) }}</option>
+                    <option value="{{ $k->id }}" @selected($kegiatanId == $k->id)>{{ $k->kode }} · {{ $k->nama }} · {{ $k->program?->opd?->nama }}</option>
                 @endforeach
             </select>
             <button type="submit" class="btn-secondary justify-center">Filter</button>
@@ -40,7 +40,7 @@
                 <tr>
                     <td><span class="badge-maroon">{{ $item->kode ?? '-' }}</span></td>
                     <td class="font-medium text-slate-800 max-w-xs">{{ $item->nama }}</td>
-                    <td class="text-xs max-w-xs">{{ Str::limit($item->kegiatan?->nama, 40) }}</td>
+                    <td class="text-xs max-w-xs">{{ $item->kegiatan?->nama }}<span class="block text-slate-500">{{ $item->kegiatan?->program?->opd?->nama }}</span></td>
                     <td class="text-xs">{{ $item->indikator ?? '-' }}</td>
                     <td><span class="badge-info">{{ $item->satuan ?? '-' }}</span></td>
                     <td>

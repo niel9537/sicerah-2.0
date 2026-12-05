@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Kegiatan;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreKegiatanRequest extends FormRequest
 {
@@ -15,7 +16,7 @@ class StoreKegiatanRequest extends FormRequest
     {
         return [
             'program_id' => 'required|integer|exists:program,id',
-            'kode'       => 'nullable|string|max:30',
+            'kode'       => ['nullable', 'string', 'max:30', Rule::unique('kegiatan', 'kode')->where('program_id', $this->input('program_id'))],
             'nama'       => 'required|string',
         ];
     }

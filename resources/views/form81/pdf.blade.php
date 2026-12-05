@@ -31,6 +31,9 @@
     <h1>EVALUASI TERHADAP HASIL RENCANA KERJA SKPD</h1>
     <h2>PEMERINTAH KABUPATEN NIAS BARAT — TAHUN {{ $data['header']['tahun'] }}</h2>
     <h3>SKPD: {{ strtoupper($data['header']['opd']) }}</h3>
+    @if(isset($data['header']['source']))
+        <p>{{ $data['header']['source'] }} · Triwulan {{ $data['header']['quarter'] }}</p>
+    @endif
 
     <table>
         <thead>
@@ -59,7 +62,7 @@
             @foreach($data['rows'] as $r)
                 @php
                     $cls = 'row-'.$r['level'];
-                    $pl  = ['urusan'=>'', 'program'=>'pl-p', 'kegiatan'=>'pl-k', 'subkegiatan'=>'pl-sk'][$r['level']];
+                    $pl  = ['urusan'=>'', 'program'=>'pl-p', 'kegiatan'=>'pl-k', 'subkegiatan'=>'pl-sk', 'indikator'=>'pl-sk'][$r['level']];
                 @endphp
                 <tr class="{{ $r['level'] !== 'subkegiatan' ? $cls : '' }}">
                     <td class="center">{{ $r['level'] === 'subkegiatan' ? $r['no'] : '' }}</td>
@@ -82,11 +85,11 @@
 
             <tr class="row-total">
                 <td colspan="6" class="num"><strong>TOTAL</strong></td>
-                <td class="num">{{ number_format($data['footer']['total_target_rp'], 0, ',', '.') }}</td>
+                <td class="num">{{ $data['footer']['total_target_rp'] === null ? '—' : number_format($data['footer']['total_target_rp'], 0, ',', '.') }}</td>
                 <td colspan="8"></td>
                 <td></td>
-                <td class="num">{{ number_format($data['footer']['total_real_rp'], 0, ',', '.') }}</td>
-                <td class="center">{{ number_format($data['footer']['rata_pct_rp'] ?? 0, 1) }}%</td>
+                <td class="num">{{ $data['footer']['total_real_rp'] === null ? '—' : number_format($data['footer']['total_real_rp'], 0, ',', '.') }}</td>
+                <td class="center">{{ $data['footer']['rata_pct_rp'] === null ? '—' : number_format($data['footer']['rata_pct_rp'], 1).'%' }}</td>
                 <td></td>
             </tr>
         </tbody>

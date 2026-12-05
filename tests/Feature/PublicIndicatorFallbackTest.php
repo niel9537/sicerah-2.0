@@ -39,6 +39,8 @@ class PublicIndicatorFallbackTest extends TestCase
 
         $bank = $this->get(route('indikator.publik', ['tahun' => 2026]))->assertOk();
         $this->assertSame(2, $bank->viewData('counts')['IKD']);
+        $this->assertSame(1, $bank->viewData('counts')['IKD_ASPEK']);
+        $this->assertSame(2, $bank->viewData('counts')['BANK_TOTAL']);
         $point = $bank->viewData('indikatorList')->first()['selected'];
         $this->assertSame('100', $point['target_raw']);
         $this->assertSame('86', $point['actual_raw']);
@@ -51,6 +53,22 @@ class PublicIndicatorFallbackTest extends TestCase
         $dashboard = (new DashboardController)(Request::create('/dashboard', 'GET', ['tahun' => 2026]), app(IndicatorDataService::class));
         $this->assertSame(2, $dashboard->getData()['stats']['ikd']);
         $this->assertSame('86', $dashboard->getData()['macroHighlights']->first()['selected']['actual_raw']);
+
+        $this->artisan('migrate', ['--path' => ['database/migrations/2026_11_07_230000_create_rpjmd_indicator_sources.php']])->assertSuccessful();
+        foreach ([null, 'Dinas Pengujian', 'SKPD lainnya'] as $index => $owner) {
+            RpjmdIndicatorSource::create([
+                'indikator_id' => $ikd->id, 'jenis' => 'IKD', 'nama' => $ikd->nama,
+                'file' => 'IKD sumber.xlsx', 'baris' => 8 + $index,
+                'perangkat_daerah' => $owner, 'targets' => [2026 => '100'],
+            ]);
+        }
+        $response = $this->get(route('indikator.publik'))->assertOk();
+        $this->assertSame(2, $response->viewData('counts')['IKD']);
+        $this->assertSame(2, $response->viewData('counts')['BANK_TOTAL']);
+        $this->assertSame(2, $response->viewData('indikatorList')->total());
+        $dashboard = (new DashboardController)(Request::create('/dashboard'), app(IndicatorDataService::class));
+        $this->assertSame(2, $dashboard->getData()['stats']['ikd']);
+        $this->assertSame(1, $dashboard->getData()['stats']['ikk']);
 
         $this->artisan('migrate', ['--path' => ['database/migrations/2026_12_05_000002_unify_indikator_catalog.php']])->assertSuccessful();
         $this->get(route('publik.iku-opd', ['opd' => $opd->nama]))->assertOk()->assertSee('Contoh IKU OPD');

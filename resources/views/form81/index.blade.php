@@ -5,10 +5,21 @@
 
 @section('content')
     <x-ui.breadcrumb :items="['Form 81' => '']" />
+    <div class="mb-4 flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 text-sm">
+        <span>{{ isset($data['header']['source']) ? 'Sumber: '.$data['header']['source'] : 'Sumber: entri Evaluasi Renja' }}</span>
+        @if(isset($data['header']['source']))
+            <a class="btn-secondary btn-sm" href="{{ route('form81.index', ['tahun' => $tahun, 'opd_id' => $opdId, 'entri' => 1]) }}">Lihat Entri Renja</a>
+        @elseif(request()->boolean('entri'))
+            <a class="btn-secondary btn-sm" href="{{ route('form81.index', ['tahun' => $tahun, 'opd_id' => $opdId]) }}">Lihat Dokumen RKPD</a>
+        @endif
+    </div>
 
     {{-- Panel filter --}}
     <x-ui.card class="mb-4">
         <form method="GET" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            @if(request()->boolean('entri'))
+                <input type="hidden" name="entri" value="1">
+            @endif
             <select name="tahun" class="select">
                 @foreach(range(now()->year + 1, now()->year - 3) as $y)
                     <option value="{{ $y }}" @selected($tahun == $y)>{{ $y }}</option>
@@ -72,7 +83,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach($data['rows'] as $r)
+                    @foreach($rows as $r)
                         @php
                             $rowClass = match($r['level']) {
                                 'urusan'   => 'bg-maroon-900 text-white font-bold',
@@ -80,7 +91,7 @@
                                 'kegiatan' => 'bg-maroon-100 font-semibold',
                                 default    => '',
                             };
-                            $indent = ['urusan' => '', 'program' => 'pl-4', 'kegiatan' => 'pl-8', 'subkegiatan' => 'pl-12'][$r['level']];
+                            $indent = ['urusan' => '', 'program' => 'pl-4', 'kegiatan' => 'pl-8', 'subkegiatan' => 'pl-12', 'indikator' => 'pl-12'][$r['level']];
                         @endphp
                         <tr class="{{ $rowClass }}">
                             <td class="border border-slate-300 px-1 py-1 text-center">{{ $r['level'] === 'subkegiatan' ? $r['no'] : '' }}</td>
@@ -104,16 +115,17 @@
                     {{-- Footer total --}}
                     <tr class="bg-maroon-50 font-bold">
                         <td colspan="6" class="border border-slate-300 px-2 py-2 text-right">TOTAL</td>
-                        <td class="border border-slate-300 px-1 py-2 text-right">{{ number_format($data['footer']['total_target_rp'], 0, ',', '.') }}</td>
+                        <td class="border border-slate-300 px-1 py-2 text-right">{{ $data['footer']['total_target_rp'] === null ? '—' : number_format($data['footer']['total_target_rp'], 0, ',', '.') }}</td>
                         <td colspan="8" class="border border-slate-300"></td>
                         <td class="border border-slate-300"></td>
-                        <td class="border border-slate-300 px-1 py-2 text-right">{{ number_format($data['footer']['total_real_rp'], 0, ',', '.') }}</td>
-                        <td class="border border-slate-300 px-1 py-2 text-center">{{ number_format($data['footer']['rata_pct_rp'], 1) }}%</td>
+                        <td class="border border-slate-300 px-1 py-2 text-right">{{ $data['footer']['total_real_rp'] === null ? '—' : number_format($data['footer']['total_real_rp'], 0, ',', '.') }}</td>
+                        <td class="border border-slate-300 px-1 py-2 text-center">{{ $data['footer']['rata_pct_rp'] === null ? '—' : number_format($data['footer']['rata_pct_rp'], 1).'%' }}</td>
                         <td class="border border-slate-300"></td>
                     </tr>
                 </tbody>
             </table>
         </div>
+        <div class="mt-4">{{ $rows->links() }}</div>
 
         <div class="mt-6 flex justify-end">
             <div class="text-center text-sm">
@@ -126,9 +138,9 @@
 
         <div class="mt-4 text-xs text-slate-500 grid grid-cols-1 sm:grid-cols-4 gap-2 pt-4 border-t border-slate-100">
             <div>Jumlah Sub Kegiatan: <strong>{{ $data['footer']['jumlah_sub'] }}</strong></div>
-            <div>Rata-rata Capaian Fisik: <strong>{{ number_format($data['footer']['rata_pct_k'] ?? 0, 1) }}%</strong></div>
-            <div>Rata-rata Capaian Keuangan: <strong>{{ number_format($data['footer']['rata_pct_rp'] ?? 0, 1) }}%</strong></div>
-            <div>Total Pagu: <strong>Rp {{ number_format($data['footer']['total_target_rp'], 0, ',', '.') }}</strong></div>
+            <div>Rata-rata Capaian Fisik: <strong>{{ $data['footer']['rata_pct_k'] === null ? '—' : number_format($data['footer']['rata_pct_k'], 1).'%' }}</strong></div>
+            <div>{{ isset($data['header']['source']) ? 'Serapan keuangan' : 'Rata-rata Capaian Keuangan' }} <strong>{{ $data['footer']['rata_pct_rp'] === null ? '—' : number_format($data['footer']['rata_pct_rp'], 1).'%' }}</strong></div>
+            <div>Total Pagu <strong>{{ $data['footer']['total_target_rp'] === null ? '—' : 'Rp '.number_format($data['footer']['total_target_rp'], 0, ',', '.') }}</strong></div>
         </div>
     </x-ui.card>
 @endsection

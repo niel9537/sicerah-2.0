@@ -9,6 +9,7 @@ use App\Traits\HasFlashMessage;
 use App\Traits\LogsAudit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class UrusanController extends Controller
@@ -39,8 +40,12 @@ class UrusanController extends Controller
 
     public function update(UpdateUrusanRequest $request, Urusan $urusan): RedirectResponse
     {
+        $urusan->fill($request->validated());
+        if ($urusan->isDirty('kode') && DB::table('planning_scopes')->where('urusan_id', $urusan->id)->exists()) {
+            return $this->flashError('Kode bidang urusan ini terikat pada dokumen perencanaan.');
+        }
         $dataLama = $urusan->getOriginal();
-        $urusan->update($request->validated());
+        $urusan->save();
         $this->logAudit('update', $urusan, $dataLama);
 
         return $this->redirectSuccess('urusan.index', 'Data Urusan berhasil diperbarui.');
@@ -48,8 +53,8 @@ class UrusanController extends Controller
 
     public function destroy(Urusan $urusan): RedirectResponse
     {
-        if ($urusan->programs()->exists()) {
-            return $this->flashError('Urusan tidak dapat dihapus karena masih memiliki program terkait.');
+        if ($urusan->programs()->exists() || DB::table('planning_scopes')->where('urusan_id', $urusan->id)->exists()) {
+            return $this->flashError('Bidang urusan masih digunakan oleh program atau dokumen perencanaan.');
         }
 
         $dataLama = $urusan->getOriginal();

@@ -6,6 +6,7 @@ use App\Exports\Form81ExcelExporter;
 use App\Models\Opd;
 use App\Services\Form81DataService;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Response;
@@ -26,12 +27,18 @@ class Form81Controller extends Controller
         $user = auth()->user();
         if ($user->role === 'operator_opd') {
             $opdId = $user->opd_id;
+            abort_unless($opdId, 403);
         }
 
-        $data    = $this->dataService->build($tahun, $opdId ? (int) $opdId : null);
+        $data    = $this->dataService->build($tahun, $opdId ? (int) $opdId : null, ! $request->boolean('entri'));
         $opdList = Opd::orderBy('nama')->get();
+        $page = max(1, $request->integer('page', 1));
+        $rows = new LengthAwarePaginator(array_slice($data['rows'], ($page - 1) * 100, 100), count($data['rows']), 100, $page, [
+            'path' => $request->url(),
+            'query' => $request->query(),
+        ]);
 
-        return view('form81.index', compact('data', 'tahun', 'opdId', 'opdList'));
+        return view('form81.index', compact('data', 'rows', 'tahun', 'opdId', 'opdList'));
     }
 
     public function exportExcel(Request $request): BinaryFileResponse
@@ -42,9 +49,10 @@ class Form81Controller extends Controller
         $user = auth()->user();
         if ($user->role === 'operator_opd') {
             $opdId = $user->opd_id;
+            abort_unless($opdId, 403);
         }
 
-        $data = $this->dataService->build($tahun, $opdId ? (int) $opdId : null);
+        $data = $this->dataService->build($tahun, $opdId ? (int) $opdId : null, ! $request->boolean('entri'));
         $path = $this->excelExporter->export($data);
 
         $filename = 'Form-81_' . str_replace(' ', '-', $data['header']['opd']) . '_' . $tahun . '.xlsx';
@@ -60,9 +68,10 @@ class Form81Controller extends Controller
         $user = auth()->user();
         if ($user->role === 'operator_opd') {
             $opdId = $user->opd_id;
+            abort_unless($opdId, 403);
         }
 
-        $data = $this->dataService->build($tahun, $opdId ? (int) $opdId : null);
+        $data = $this->dataService->build($tahun, $opdId ? (int) $opdId : null, ! $request->boolean('entri'));
 
         $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('form81.pdf', ['data' => $data])
             ->setPaper('a3', 'landscape')

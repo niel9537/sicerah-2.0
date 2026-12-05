@@ -8,6 +8,9 @@
 
     <x-ui.card class="mb-4">
         <form method="GET" class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+            @if(request()->boolean('entri'))
+                <input type="hidden" name="entri" value="1">
+            @endif
             <select name="tahun" class="select" onchange="this.form.submit()">
                 @foreach(range(now()->year + 1, now()->year - 3) as $y)
                     <option value="{{ $y }}" @selected($tahun == $y)>{{ $y }}</option>

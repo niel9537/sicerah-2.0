@@ -30,13 +30,13 @@
         <x-ui.table :headers="['Kode', 'Nama OPD', 'Kontak', 'Jml Program', 'Aksi']">
             @forelse($items as $item)
                 <tr>
-                    <td><span class="badge-maroon">{{ $item->kode ?? '-' }}</span></td>
+                    <td><span class="badge-maroon">{{ $item->kode_sumber ?? $item->kode ?? '-' }}</span></td>
                     <td class="font-medium text-slate-800">{{ $item->nama }}</td>
                     <td class="text-xs text-slate-500">
                         {{ $item->telepon ?? '-' }}<br>
                         {{ $item->email ?? '-' }}
                     </td>
-                    <td>{{ $item->programs_count }}</td>
+                    <td><a class="text-amber-900 underline" href="{{ route('program.index', ['opd_id' => $item->id]) }}">{{ $item->programs_count }} program</a></td>
                     <td>
                         <div class="flex items-center gap-1">
                             <button @click='$dispatch("open-modal-opd-edit-{{ $item->id }}")' class="btn-secondary btn-sm">Ubah</button>

@@ -12,6 +12,7 @@ use App\Traits\HasFlashMessage;
 use App\Traits\LogsAudit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class ProgramController extends Controller
@@ -27,7 +28,7 @@ class ProgramController extends Controller
         $items = Program::query()
             ->with(['urusan', 'opd', 'sasaranPd'])
             ->withCount('kegiatans')
-            ->when($q, fn ($query) => $query->where('nama', 'like', "%{$q}%")->orWhere('kode', 'like', "%{$q}%"))
+            ->when($q !== '', fn ($query) => $query->where(fn ($search) => $search->where('nama', 'like', "%{$q}%")->orWhere('kode', 'like', "%{$q}%")))
             ->when($opdId, fn ($query) => $query->where('opd_id', $opdId))
             ->when($urusanId, fn ($query) => $query->where('urusan_id', $urusanId))
             ->orderBy('kode')
@@ -51,8 +52,13 @@ class ProgramController extends Controller
 
     public function update(UpdateProgramRequest $request, Program $program): RedirectResponse
     {
+        $data = $request->validated();
+        if ($program->fill($data)->isDirty(['kode', 'urusan_id', 'opd_id'])
+            && DB::table('planning_scopes')->where('program_id', $program->id)->exists()) {
+            return $this->flashError('Kode, bidang urusan, dan SKPD program ini terikat pada dokumen perencanaan.');
+        }
         $dataLama = $program->getOriginal();
-        $program->update($request->validated());
+        $program->save();
         $this->logAudit('update', $program, $dataLama);
 
         return $this->redirectSuccess('program.index', 'Data Program berhasil diperbarui.');
@@ -60,8 +66,8 @@ class ProgramController extends Controller
 
     public function destroy(Program $program): RedirectResponse
     {
-        if ($program->kegiatans()->exists()) {
-            return $this->flashError('Program tidak dapat dihapus karena masih memiliki kegiatan terkait.');
+        if ($program->kegiatans()->exists() || DB::table('planning_scopes')->where('program_id', $program->id)->exists()) {
+            return $this->flashError('Program masih digunakan oleh kegiatan atau dokumen perencanaan.');
         }
 
         $dataLama = $program->getOriginal();

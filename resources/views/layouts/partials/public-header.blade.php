@@ -3,7 +3,7 @@
     $menuGroups = [
         ['label' => 'Struktur Hierarki', 'icon' => 'structure', 'active' => request()->routeIs('publik.struktur'), 'links' => [['Struktur Hierarki', route('publik.struktur')]]],
         ['label' => 'Kinerja', 'icon' => 'chart', 'active' => $performance, 'links' => [['Bank Data IKD', route('indikator.publik', ['jenis' => 'IKD'])], ['IKU Daerah', route('indikator.publik', ['jenis' => 'IKU'])], ['IKU OPD', route('publik.iku-opd')], ['Makro', route('indikator.publik', ['jenis' => 'MAKRO'])], ['SI PINTAR — Analisis Kinerja', route('kinerja.analisis')]]],
-        ['label' => 'Spasial', 'icon' => 'map', 'active' => request()->routeIs('webgis.*'), 'links' => [['Peta WebGIS', route('webgis.index')]]],
+        ['label' => 'Spasial', 'icon' => 'map', 'active' => request()->routeIs('webgis.*', 'citizen.*'), 'links' => [['Peta WebGIS', route('webgis.index')], ['Pojok Warga', route('citizen.index')]]],
         ['label' => 'JDIH', 'icon' => 'law', 'active' => request()->routeIs('jdih.*'), 'links' => [['Dokumen Hukum', route('jdih.index')]]],
     ];
 @endphp
@@ -13,7 +13,7 @@
         <div class="portal-identity"><span>Badan Perencanaan Pembangunan,<br>Penelitian dan Pengembangan Daerah</span></div>
         <div class="portal-logo-pair">
             <a class="portal-sicerah logo-shimmer-wrapper" href="{{ route('landing') }}">
-                <img src="{{ asset('images/logo-sicerah-emas.webp') }}" alt="SICERAH" width="2172" height="724">
+                <img src="{{ asset('images/logo-sicerah-emas-transparent.png') }}" alt="SICERAH" width="2172" height="724">
             </a>
             <img class="portal-cerah-bersinar" src="{{ asset('images/logo-cerah-bersinar.png') }}" alt="Cerah Bersinar">
         </div>

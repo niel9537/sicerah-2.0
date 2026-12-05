@@ -6,7 +6,7 @@
                  class="w-12 h-12 object-contain">
             <div class="h-8 w-px bg-slate-200"></div>
             <div class="logo-shimmer-wrapper">
-                <img src="{{ asset('images/logo-sicerah-emas.webp') }}"
+                <img src="{{ asset('images/logo-sicerah-emas-transparent.png') }}"
                      alt="Logo SICERAH"
                      class="h-12 w-auto max-w-[240px] object-contain">
             </div>

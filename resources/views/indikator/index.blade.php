@@ -60,8 +60,8 @@
     <x-ui.card>
         @if($bank)
             <nav class="flex flex-wrap gap-2 mb-4" aria-label="Bagian Bank Data IKD">
-                @foreach(['' => 'Semua entri', 'IKD' => 'IKD per aspek', 'IKK' => 'IKK per urusan'] as $key => $label)
-                    <a href="{{ route('indikator.index', ['jenis' => 'IKD', 'bagian' => $key ?: null, 'q' => $q ?: null]) }}"
+                @foreach(['' => 'Semua entri IKD dan IKK', 'IKD' => 'IKD per aspek', 'IKK' => 'IKK per urusan'] as $key => $label)
+                    <a href="{{ route('indikator.index', ['jenis' => 'IKD', 'bagian' => $key ?: 'SEMUA', 'q' => $q ?: null]) }}"
                        class="px-3 py-2 rounded-lg text-sm font-medium {{ $bagian === $key ? 'bg-red-50 text-maroon-800' : 'bg-slate-100 text-slate-600' }}"
                        @if($bagian === $key) aria-current="page" @endif>
                         {{ $label }} <span class="ml-1 font-bold tabular-nums">{{ $bankCounts[$key] }}</span>
@@ -73,7 +73,7 @@
         <form method="GET" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 mb-5">
             <input type="hidden" name="jenis" value="{{ $jenis }}">
             @if($lingkupIku)<input type="hidden" name="lingkup" value="{{ $lingkupIku }}">@endif
-            @if($bagian)<input type="hidden" name="bagian" value="{{ $bagian }}">@endif
+            @if($bank)<input type="hidden" name="bagian" value="{{ $bagian ?: 'SEMUA' }}">@endif
             @if($arsip)<input type="hidden" name="arsip" value="1">@endif
 
             <input

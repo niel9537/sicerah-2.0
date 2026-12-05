@@ -94,12 +94,12 @@
         @apply px-4 py-3.5 align-middle;
     }
 
-    /* Sidebar styles inspired by EGOVERN dark theme + Gold accents */
+    /* Soft sidebar navigation. */
     .sidebar-link {
-        @apply flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-400 hover:bg-white/5 hover:text-white transition-all duration-150;
+        @apply flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all duration-150;
     }
     .sidebar-link-active {
-        @apply bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-400 text-slate-950 font-bold shadow-[0_4px_16px_rgba(217,119,6,0.38)] hover:!text-slate-950 hover:!bg-gradient-to-r;
+        @apply bg-rose-50 text-red-800 font-semibold;
     }
 }
 
@@ -202,15 +202,17 @@ body{background-color:var(--sc-bg);color:var(--sc-ink)}
 .table-modern tbody tr:hover{background:#FFFAF0}
 input:not([type=checkbox]):not([type=radio]):focus,select:focus,textarea:focus{border-color:var(--sc-gold);--tw-ring-color:#D4A01744}
 input[type=checkbox],input[type=radio]{color:var(--sc-red)}
-.admin-sidebar{background:linear-gradient(180deg,var(--sc-sidebar) 0%,#3D0B14 65%,var(--sc-sidebar-deep) 100%);border-right:1px solid #D4A01766}
-.admin-sidebar>div:first-of-type{background:var(--sc-sidebar-deep);border-bottom:1px solid #D4A01766}
-.admin-sidebar>div:last-of-type{background:var(--sc-sidebar-deep);border-top:1px solid #D4A01766}
-.admin-sidebar nav p{color:#FFE0A3}
-.admin-sidebar .sidebar-link{color:#FFF1F2}
-.admin-sidebar .sidebar-link:not(.sidebar-link-active):hover{background:var(--sc-sidebar-hover);color:var(--sc-gold-light)}
-.admin-sidebar .sidebar-link>span:first-child{color:#FFDA65}
-.admin-sidebar .sidebar-link-active{background:linear-gradient(110deg,#D4A017,#FFDA65);color:#241808;box-shadow:0 4px 14px #58101B44}
-.admin-sidebar .sidebar-link-active>span{color:#241808}
+.admin-sidebar{background:#fff;border-right:1px solid #e2e8f0;box-shadow:4px 0 24px #0f172a03}
+.admin-sidebar>div:first-of-type{background:#fff;border-bottom:1px solid #f1f5f9}
+.admin-sidebar>div:last-of-type{background:#fff;border-top:1px solid #f1f5f9}
+.admin-sidebar nav p{color:#64748b}
+.admin-sidebar .sidebar-link{color:#475569;line-height:1.5}
+.admin-sidebar .sidebar-link>span:first-child{color:#94a3b8;flex-shrink:0}
+.admin-sidebar .sidebar-link:is(:hover,:focus-visible){background:#f8fafc;color:#861827;box-shadow:inset 3px 0 #d4a017}
+.admin-sidebar .sidebar-link:is(:hover,:focus-visible)>span:first-child{color:#ad1d30}
+.admin-sidebar .sidebar-link-active{background:#fdf2f3;color:#861827;box-shadow:inset 3px 0 #ad1d30}
+.admin-sidebar .sidebar-link-active>span{color:#861827}
+.admin-sidebar .sidebar-link-active:is(:hover,:focus-visible){background:#fbe9ec;box-shadow:inset 3px 0 #ad1d30}
 .sicerah-admin-navbar{border-bottom:2px solid #D4A01766;background:#FFFDFC}
 .sicerah-admin-navbar h1{color:var(--sc-red-deep)}
 .sicerah-admin-footer{border-top:1px solid #D4A01766;background:#FFF7E9;color:var(--sc-red-deep)}

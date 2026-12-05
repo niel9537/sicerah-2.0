@@ -137,6 +137,28 @@ html{scroll-padding-top:240px}
 
 /* Mission section uses the same typography, maroon and gold as the portal. */
 .mission-section{width:100%;min-width:0}
+.mission-dialogs-only,.mission-dialogs-only .mission-inner,.mission-dialogs-only .mission-grid{display:contents!important}
+.mission-dialogs-only .mission-intro,.mission-dialogs-only .mission-card,.mission-dialogs-only .mission-sea-front,.mission-dialogs-only:before{display:none!important}
+.direction-section{max-width:1232px;margin:0 auto;padding:28px 32px;border:1px solid #eee5dd;border-radius:24px;background:#fff}
+.direction-heading>p{font-size:11px;font-weight:800;letter-spacing:.12em;color:#ad1d30}
+.direction-heading h2{font-size:clamp(20px,2.2vw,28px);line-height:1.4;font-weight:850;color:#191716;margin:8px 0}
+.direction-heading>span{font-size:12px;color:#78675b}
+.direction-layout{display:grid;grid-template-columns:360px minmax(0,1fr);gap:48px;align-items:center;margin-top:18px}
+.direction-wheel{position:relative;width:340px;height:340px;margin:auto}
+.direction-pointer{position:absolute;top:0;left:calc(50% - 7px);font-size:16px;color:#d4a017;z-index:2}
+.direction-orbit{position:absolute;inset:46px;border:2px dashed #e6d5bc;border-radius:50%;transition:transform .7s cubic-bezier(.22,1,.36,1);background:conic-gradient(from -36deg,#ad1d300b 0deg 72deg,#d4a01713 72deg 144deg,#ad1d300b 144deg 216deg,#d4a01713 216deg 288deg,#ad1d300b 288deg)}
+.direction-node{position:absolute;top:50%;left:50%;width:76px;height:76px;margin:-38px;border:1px solid #e4d8c8;border-radius:50%;background:#fff;color:#861827;transform:rotate(var(--angle)) translateY(-124px);box-shadow:0 4px 16px #68121d0a;cursor:pointer;transition:background .2s,color .2s,box-shadow .2s}
+.direction-node>span{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;transition:transform .7s cubic-bezier(.22,1,.36,1)}
+.direction-node svg{width:38px;height:34px}.direction-node b{font-size:11px}
+.direction-node.is-active{background:#861827;color:#ffda65;border-color:#861827;box-shadow:0 0 0 5px #d4a01725}
+.direction-center{position:absolute;inset:100px;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;text-align:center;border-radius:50%;background:#fff;border:1px solid #eee5dd}
+.direction-center strong{font-size:25px;letter-spacing:.05em;color:#861827;font-weight:900}.direction-center span{font-size:9px;color:#78675b;margin-top:3px}.direction-center small{font-size:9px;color:#ad1d30;margin-top:10px}
+.direction-hint{font-size:11px;color:#78675b;margin-bottom:12px}.direction-tabs{display:flex;gap:8px;margin-bottom:20px}.direction-tabs button{width:38px;height:36px;border:1px solid #e6d5bc;border-radius:10px;font-size:12px;font-weight:800;color:#861827;background:#fff;cursor:pointer}.direction-tabs button.is-active{background:#861827;color:#fff;border-color:#861827}
+.direction-panels{min-height:210px}.direction-kicker{font-size:11px;letter-spacing:.12em;font-weight:800;color:#ad1d30}.direction-panels h3{font-size:25px;line-height:1.3;font-weight:850;color:#191716;margin:8px 0 12px}.direction-description{font-size:14px;line-height:1.85;color:#64748b}.direction-detail{display:inline-flex;gap:24px;align-items:center;padding:11px 16px;margin-top:18px;border-radius:10px;background:#861827;color:#fff;font-size:12px;font-weight:750;cursor:pointer}
+@media(max-width:1279px){.direction-section{margin-left:24px;margin-right:24px}}
+@media(max-width:767px){.direction-section{margin:0 16px;padding:24px 18px}.direction-layout{grid-template-columns:minmax(0,1fr);gap:12px}.direction-wheel{width:280px;height:280px;max-width:100%}.direction-orbit{inset:42px}.direction-node{width:64px;height:64px;margin:-32px;transform:rotate(var(--angle)) translateY(-98px)}.direction-node svg{width:30px;height:28px}.direction-center{inset:80px}.direction-center strong{font-size:21px}.direction-center span{font-size:8px}.direction-hint{text-align:center}.direction-tabs{justify-content:center}.direction-panels{min-height:230px}.direction-panels h3{font-size:22px}}
+@media(max-width:359px){.direction-wheel{transform:scale(.88);margin:-16px auto;width:280px;max-width:none;left:calc(50% - 140px)}}
+@media(prefers-reduced-motion:reduce){.direction-orbit,.direction-node>span{transition:none}}
 .mission-landscape{position:relative;isolation:isolate;background:#68121d url('/images/mission-coast.jpg') center/cover;color:#fff}
 .mission-landscape:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(100deg,#68121df5,#861827e8 60%,#68121dc9)}
 .mission-inner{max-width:1440px;margin:auto;padding:40px 24px}

@@ -42,12 +42,12 @@ class PublicIndikatorController extends Controller
         $terpadu = Indikator::catalogReady();
         $sumber = ! $terpadu && RpjmdIndicatorSource::tersedia();
         $sumberDaerah = $sumber ? RpjmdIndicatorSource::query()
-            ->where(fn ($query) => $query->where('jenis', '!=', 'IKU')->orWhereNull('perangkat_daerah'))
+            ->daerah()
             ->selectRaw('jenis, COUNT(*) AS jumlah')->groupBy('jenis')->pluck('jumlah', 'jenis') : collect();
         $jenisSumber = $bagian ?: $jenis;
         $bank = Indikator::aktif()->katalogBankData();
         $lihatBank = in_array($jenis, ['IKD', 'IKK'], true);
-        $pakaiBankLama = ! $sumberDaerah->has('IKD') && (clone $bank)->bankData()->exists();
+        $pakaiBankLama = (clone $bank)->exists();
         $pakaiSumber = $lingkup === 'opd'
             ? $sumber && RpjmdIndicatorSource::iku()->perangkatDaerah()->exists()
             : $sumberDaerah->has($jenisSumber);
@@ -59,7 +59,8 @@ class PublicIndikatorController extends Controller
         $jumlahIkd = $sumberBank->get('IKD') ?? (clone $bank)->ikd()->count();
         $jumlahIkk = $sumberBank->get('IKK') ?? (clone $bank)->ikk()->count();
         $counts = [
-            'IKD' => $terpadu ? $bank->count() : $jumlahIkd + $jumlahIkk,
+            'IKD' => $jumlahIkd + $jumlahIkk,
+            'BANK_TOTAL' => $jumlahIkd + $jumlahIkk,
             'IKD_ASPEK' => $jumlahIkd,
             'IKK' => $jumlahIkk,
             'IKU' => $sumberDaerah->get('IKU') ?? Indikator::aktif()->ikuDaerah()->count(),
@@ -97,6 +98,7 @@ class PublicIndikatorController extends Controller
 
         $jenis = $jenis === 'IKK' ? 'IKD' : $jenis;
         $daftar = RpjmdIndicatorSource::whereIn('jenis', $lihatBank && $bagian === '' ? ['IKD', 'IKK'] : [$jenisSumber])
+            ->when($lihatBank, fn ($query) => $query->daerah())
             ->when($jenis === 'IKU', fn ($query) => $lingkup === 'opd' ? $query->perangkatDaerah() : $query->daerah());
         $aspekList = (clone $daftar)->whereNotNull('kelompok')->distinct()->orderBy('kelompok')->pluck('kelompok');
         $opdList = (clone $daftar)->whereNotNull('perangkat_daerah')->distinct()->orderBy('perangkat_daerah')->pluck('perangkat_daerah');

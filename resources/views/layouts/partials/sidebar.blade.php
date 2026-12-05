@@ -3,43 +3,23 @@
         [
             'label' => 'Menu',
             'items' => [
-                ['label' => 'Dasbor', 'route' => 'dashboard', 'icon' => 'home'],
+                ['label' => 'Perencanaan', 'route' => 'dashboard', 'icon' => 'layers'],
                 ['label' => 'Data BPS Nias Barat', 'route' => 'bps.index', 'icon' => 'chart'],
             ],
         ],
         [
             'label' => 'Pelaporan & Kinerja',
             'items' => [
-                ['label' => 'Evaluasi Renja',    'route' => 'evaluasi.index',   'icon' => 'clipboard', 'roles' => ['operator_opd', 'admin_bappeda', 'super_admin']],
-                ['label' => 'Verifikasi',        'route' => 'verifikasi.index', 'icon' => 'shield',     'roles' => ['verifikator', 'admin_bappeda', 'super_admin']],
-                ['label' => 'LKPJ',              'route' => 'lkpj.index',       'icon' => 'book',       'roles' => ['operator_opd', 'admin_bappeda', 'super_admin']],
                 ['label' => 'eMonev ProSN Tahun 2026', 'route' => 'prosn.index', 'icon' => 'chart'],
-                ['label' => 'Realisasi Kinerja', 'route' => 'realisasi.index',  'icon' => 'chart'],
-                ['label' => 'SI PINTAR — Analisis Kinerja', 'route' => 'kinerja.analisis', 'icon' => 'chart'],
-                ['label' => 'Form 81 (E60)',     'route' => 'form81.index',     'icon' => 'document'],
                 ['label' => 'WebGIS Publik',     'route' => 'webgis.index',     'icon' => 'map'],
             ],
         ],
         [
-            'label' => 'RPJMD & Indikator',
+            'label' => 'Data Spasial',
             'roles' => ['super_admin', 'admin_bappeda'],
             'items' => [
-                ['label' => 'Bank Data IKD', 'route' => 'indikator.index',     'icon' => 'book'],
                 ['label' => 'Kelola WebGIS',            'route' => 'webgis.admin.index',     'icon' => 'map'],
                 ['label' => 'Pendidikan Kecamatan',     'route' => 'webgis.education.index', 'icon' => 'book'],
-            ],
-        ],
-        [
-            'label' => 'Master Data',
-            'roles' => ['super_admin', 'admin_bappeda'],
-            'items' => [
-                ['label' => 'SKPD / OPD',     'route' => 'opd.index',            'icon' => 'building'],
-                ['label' => 'Urusan',         'route' => 'urusan.index',         'icon' => 'briefcase'],
-                ['label' => 'Program',        'route' => 'program.index',        'icon' => 'layers'],
-                ['label' => 'Kegiatan',       'route' => 'kegiatan.index',       'icon' => 'squares'],
-                ['label' => 'Sub Kegiatan',   'route' => 'subkegiatan.index',    'icon' => 'square'],
-                ['label' => 'Target Tahunan', 'route' => 'target-tahunan.index', 'icon' => 'target'],
-                ['label' => 'Periode',        'route' => 'periode.index',        'icon' => 'calendar'],
             ],
         ],
         [
@@ -47,8 +27,8 @@
             'roles' => ['super_admin'],
             'items' => [
                 ['label' => 'Kelola Publikasi', 'route' => 'cms.publications.index', 'icon' => 'document'],
+                ['label' => 'Kelola Pojok Warga', 'route' => 'cms.citizen.index', 'icon' => 'map'],
                 ['label' => 'Data PASADA', 'route' => 'cms.pasada.index', 'icon' => 'chart'],
-                ['label' => 'Kelola RPJMD', 'route' => 'cms.rpjmd.edit', 'icon' => 'book'],
                 ['label' => 'Kelola Data Pilot', 'route' => 'cms.pilot.index', 'icon' => 'layers'],
             ],
         ],
@@ -89,13 +69,13 @@
 
 <aside x-cloak
        :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
-       class="admin-sidebar fixed inset-y-0 left-0 z-40 w-64 bg-[#300810] border-r border-white/5 transition-transform duration-300 lg:translate-x-0 flex flex-col shadow-2xl">
+       class="admin-sidebar fixed inset-y-0 left-0 z-40 w-64 bg-white border-r border-slate-100 transition-transform duration-300 lg:translate-x-0 flex flex-col">
 
     {{-- Brand Header with Official SICERAH Logo --}}
-    <div class="flex items-center justify-center h-24 px-5 border-b border-white/5 bg-[#300810]">
+    <div class="flex items-center justify-center h-24 px-5 border-b border-slate-100 bg-white">
         <a href="{{ route($currentRole === 'inspektorat' ? 'prosn.index' : 'dashboard') }}" class="flex items-center justify-center w-full group py-2">
             <div class="logo-shimmer-wrapper rounded-lg bg-white px-2 py-1">
-                <img src="{{ asset('images/logo-sicerah-emas.webp') }}"
+                <img src="{{ asset('images/logo-sicerah-emas-transparent.png') }}"
                      alt="SICERAH Nias Barat"
                      class="h-12 w-auto max-w-full object-contain transition-transform group-hover:scale-105">
             </div>
@@ -120,13 +100,18 @@
                             $url    = $exists ? route($item['route'], $item['params'] ?? []) : '#';
                             $active = $exists && request()->routeIs($item['route'] === 'prosn.index' ? 'prosn.*' : ($item['route'] === 'cms.publications.index' ? 'cms.publications.*' : $item['route'] . '*'))
                                 && (!isset($item['params']['jenis']) || request('jenis', 'IKD') === $item['params']['jenis']);
+                            if ($item['route'] === 'dashboard') {
+                                $active = collect(config('planning_navigation'))->contains(
+                                    fn ($section) => request()->routeIs(...$section['matches'])
+                                );
+                            }
                         @endphp
                         <li>
-                            <a href="{{ $url }}" class="sidebar-link {{ $active ? 'sidebar-link-active' : '' }}">
-                                <span class="{{ $active ? 'text-slate-950' : 'text-zinc-400 group-hover:text-white' }}">
+                            <a href="{{ $url }}" class="sidebar-link group {{ $active ? 'sidebar-link-active' : '' }}" @if($active) aria-current="page" @endif>
+                                <span class="transition-colors">
                                     {!! $icons[$item['icon']] ?? '' !!}
                                 </span>
-                                <span class="font-medium tracking-tight {{ $active ? 'text-slate-950 font-bold' : '' }}">{{ $item['label'] }}</span>
+                                <span class="font-medium tracking-tight {{ $active ? 'font-semibold' : '' }}">{{ $item['label'] }}</span>
                             </a>
                         </li>
                     @endforeach
@@ -135,18 +120,18 @@
         @endforeach
     </nav>
 
-    {{-- Bottom User Profile Card (EGOVERN reference) --}}
-    <div class="p-4 border-t border-white/5 bg-[#300810]">
-        <div class="flex items-center gap-3 p-2.5 rounded-2xl bg-white/5 border border-white/5">
-            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-600 via-amber-500 to-yellow-400 text-slate-950 flex items-center justify-center font-extrabold text-sm shadow-md">
+    {{-- Account summary --}}
+    <div class="p-4 border-t border-slate-100 bg-white">
+        <div class="flex items-center gap-3 p-2.5 rounded-2xl bg-slate-50 border border-slate-100">
+            <div class="w-10 h-10 rounded-xl bg-rose-100 text-red-800 flex items-center justify-center font-extrabold text-sm">
                 {{ strtoupper(mb_substr(auth()->user()->nama ?? 'U', 0, 1)) }}
             </div>
             <div class="flex-1 min-w-0">
-                <p class="text-xs font-semibold text-white truncate">{{ auth()->user()->nama }}</p>
-                <p class="text-[10px] text-zinc-400 truncate">{{ auth()->user()->roleLabel() }}</p>
+                <p class="text-xs font-semibold text-slate-800 truncate">{{ auth()->user()->nama }}</p>
+                <p class="text-[10px] text-slate-500 truncate">{{ auth()->user()->roleLabel() }}</p>
             </div>
             @if($currentRole !== 'inspektorat')
-            <a href="{{ route('profile.edit') }}" title="Pengaturan Akun" class="text-zinc-400 hover:text-white p-1 rounded-lg hover:bg-white/5 transition">
+            <a href="{{ route('profile.edit') }}" title="Pengaturan Akun" class="text-slate-500 hover:text-red-800 p-1 rounded-lg hover:bg-slate-100 transition">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>

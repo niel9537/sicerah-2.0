@@ -21,6 +21,7 @@ class User extends Authenticatable
 
     protected $fillable = [
         'nama',
+        'name',
         'email',
         'password',
         'role',
@@ -36,6 +37,7 @@ class User extends Authenticatable
     {
         return [
             'password' => 'hashed',
+            'email_verified_at' => 'datetime',
         ];
     }
 
@@ -52,6 +54,11 @@ class User extends Authenticatable
     {
         // agar Breeze / Auth::user()->name tetap bekerja
         return $this->nama;
+    }
+
+    public function setNameAttribute(?string $value): void
+    {
+        $this->attributes['nama'] = $value;
     }
 
     public function isSuperAdmin(): bool     { return $this->role === self::ROLE_SUPER_ADMIN; }

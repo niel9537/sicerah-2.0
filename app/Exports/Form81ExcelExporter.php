@@ -31,6 +31,10 @@ class Form81ExcelExporter
         $sheet->mergeCells('A3:T3');
         $sheet->getStyle('A1:A3')->getFont()->setBold(true)->setSize(12);
         $sheet->getStyle('A1:A3')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+        if (isset($data['header']['source'])) {
+            $sheet->mergeCells('A4:T4');
+            $sheet->setCellValue('A4', 'Sumber: '.$data['header']['source'].' / Triwulan '.$data['header']['quarter']);
+        }
 
         // ============ HEADER TABEL (2 baris) ============
         $startRow = 5;
@@ -40,7 +44,7 @@ class Form81ExcelExporter
             'C' => ['Urusan/Bidang Urusan/Program/Kegiatan/Sub Kegiatan', 2],
             'D' => ['Indikator Kinerja Program/Kegiatan', 2],
             'E' => ['Satuan', 2],
-            'F' => ['Target Renja SKPD Tahun ' . $data['header']['tahun'], null], // merge kolom
+            'F' => [(isset($data['header']['source']) ? 'Target RKPD Tahun ' : 'Target Renja SKPD Tahun ').$data['header']['tahun'], null],
             'H' => ['Realisasi Kinerja pada Triwulan', null],
             'P' => ['Realisasi Capaian Kinerja & Anggaran s/d Tahun Berjalan', null],
             'R' => ['Tingkat Capaian (%)', null],
@@ -94,10 +98,10 @@ class Form81ExcelExporter
 
         foreach ($data['rows'] as $item) {
             $sheet->setCellValue("A{$row}", $item['level'] === 'subkegiatan' ? $item['no'] : '');
-            $sheet->setCellValue("B{$row}", $item['kode']);
-            $sheet->setCellValue("C{$row}", $this->indent($item['level']) . $item['uraian']);
-            $sheet->setCellValue("D{$row}", $item['indikator']);
-            $sheet->setCellValue("E{$row}", $item['satuan']);
+            $sheet->setCellValueExplicit("B{$row}", $item['kode'], \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRING);
+            $sheet->setCellValueExplicit("C{$row}", $this->indent($item['level']) . $item['uraian'], \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRING);
+            $sheet->setCellValueExplicit("D{$row}", $item['indikator'], \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRING);
+            $sheet->setCellValueExplicit("E{$row}", $item['satuan'], \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRING);
             $sheet->setCellValue("F{$row}", $item['target_k']);
             $sheet->setCellValue("G{$row}", $item['target_rp']);
             $sheet->setCellValue("H{$row}", $item['tw_1_k']);
@@ -110,9 +114,9 @@ class Form81ExcelExporter
             $sheet->setCellValue("O{$row}", $item['tw_4_rp']);
             $sheet->setCellValue("P{$row}", $item['real_k']);
             $sheet->setCellValue("Q{$row}", $item['real_rp']);
-            $sheet->setCellValue("R{$row}", $item['pct_k']);
-            $sheet->setCellValue("S{$row}", $item['opd']);
-            $sheet->setCellValue("T{$row}", $item['ket']);
+            $sheet->setCellValue("R{$row}", $item['pct_k'] ?? (isset($data['header']['source']) ? $item['pct_rp'] : null));
+            $sheet->setCellValueExplicit("S{$row}", $item['opd'], \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRING);
+            $sheet->setCellValueExplicit("T{$row}", $item['ket'], \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRING);
 
             // Warnai baris hierarki
             if (in_array($item['level'], ['urusan', 'program', 'kegiatan'], true)) {

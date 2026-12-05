@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Program;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreProgramRequest extends FormRequest
 {
@@ -17,7 +18,7 @@ class StoreProgramRequest extends FormRequest
             'urusan_id'     => 'required|integer|exists:urusan,id',
             'opd_id'        => 'required|integer|exists:opd,id',
             'sasaran_pd_id' => 'nullable|integer|exists:sasaran_pd,id',
-            'kode'          => 'nullable|string|max:30',
+            'kode'          => ['nullable', 'string', 'max:30', Rule::unique('program', 'kode')->where('opd_id', $this->input('opd_id'))],
             'nama'          => 'required|string|max:255',
         ];
     }

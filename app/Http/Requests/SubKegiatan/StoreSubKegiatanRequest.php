@@ -3,6 +3,7 @@
 namespace App\Http\Requests\SubKegiatan;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreSubKegiatanRequest extends FormRequest
 {
@@ -15,8 +16,8 @@ class StoreSubKegiatanRequest extends FormRequest
     {
         return [
             'kegiatan_id' => 'required|integer|exists:kegiatan,id',
-            'kode'        => 'nullable|string|max:30',
-            'nama'        => 'required|string|max:255',
+            'kode'        => ['nullable', 'string', 'max:30', Rule::unique('subkegiatan', 'kode')->where('kegiatan_id', $this->input('kegiatan_id'))],
+            'nama'        => 'required|string|max:1000',
             'indikator'   => 'nullable|string|max:255',
             'satuan'      => 'nullable|string|max:100',
         ];
