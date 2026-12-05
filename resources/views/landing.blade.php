@@ -22,8 +22,12 @@
             @include('publications._featured', ['publication' => $latestNews, 'heading' => 'h3'])
         </section>
     @endif
-    @include('landing._bps-publications')
-    @include('landing._pasada')
+    <div x-data="{ failed: false }" x-init="setTimeout(() => fetch(@js(route('landing.external-publications')), { headers: { 'Accept': 'text/html' } }).then(response => { if (!response.ok) throw new Error(); return response.text(); }).then(html => { $refs.publications.innerHTML = html; }).catch(() => { failed = true; }), 0)">
+        <div x-ref="publications" aria-live="polite">
+            <p class="max-w-7xl mx-auto px-4 py-4 text-sm text-slate-500">Memuat publikasi BPS dan PASADA…</p>
+        </div>
+        <p x-show="failed" x-cloak class="max-w-7xl mx-auto px-4 text-sm text-slate-500">Publikasi eksternal belum dapat dimuat. <a href="{{ route('bps.index') }}">Buka BPS</a> atau <a href="{{ route('pasada.index') }}">PASADA</a>.</p>
+    </div>
 
 
     {{-- =========================================================================

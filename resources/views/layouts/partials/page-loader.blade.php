@@ -7,4 +7,4 @@
         <div class="sc-loader-track" aria-hidden="true"></div>
     </div>
 </div>
-<script src="{{ asset('assets/sicerah-motion.js') }}?v={{ filemtime(public_path('assets/sicerah-motion.js')) }}"></script>
+<script defer src="{{ asset('assets/sicerah-motion.js') }}?v={{ filemtime(public_path('assets/sicerah-motion.js')) }}"></script>

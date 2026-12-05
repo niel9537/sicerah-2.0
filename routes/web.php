@@ -31,6 +31,7 @@ use Illuminate\Support\Facades\Route;
 // capaian IKU, dasbor kinerja ringkas, indikator makro daerah, JDIH, dan
 // profil Bappelitbangda kepada siapa saja tanpa perlu masuk ke sistem.
 Route::get('/', [LandingController::class, 'index'])->name('landing');
+Route::get('/beranda/publikasi-eksternal', [LandingController::class, 'externalPublications'])->name('landing.external-publications');
 Route::get('/spasial/pojok-warga', [\App\Http\Controllers\CitizenProposalController::class, 'index'])->name('citizen.index');
 Route::post('/spasial/pojok-warga', [\App\Http\Controllers\CitizenProposalController::class, 'store'])->middleware('throttle:5,60')->name('citizen.store');
 Route::get('/spasial/pojok-warga/{proposal}', [\App\Http\Controllers\CitizenProposalController::class, 'show'])->whereNumber('proposal')->name('citizen.show');

@@ -1,7 +1,6 @@
 (() => {
     const loader = document.getElementById('sc-page-loader');
     if (!loader) return;
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let hideTimer;
     let safetyTimer;
     const hide = () => {
@@ -18,15 +17,10 @@
         // Recover if navigation is cancelled or the destination is a download.
         safetyTimer = window.setTimeout(hide, 8000);
     };
-    let firstVisit = true;
-    try {
-        firstVisit = !sessionStorage.getItem('sicerah-welcomed');
-        sessionStorage.setItem('sicerah-welcomed', '1');
-    } catch (_) { /* Storage can be unavailable in private browsing. */ }
-    const started = performance.now();
-    show();
+    // The arriving HTML is ready to read; do not cover it while scripts load.
+    hide();
     const ready = () => {
-        hideTimer = window.setTimeout(hide, Math.max(0, 0 - (performance.now() - started)));
+        hide();
     };
     if (document.readyState !== 'loading') ready();
     else document.addEventListener('DOMContentLoaded', ready, { once: true });
@@ -39,21 +33,21 @@
         if (!['http:', 'https:'].includes(destination.protocol) || destination.origin !== location.origin) return;
         if (destination.pathname === location.pathname && destination.search === location.search) return;
         if (/\.(pdf|xlsx?|csv|zip|docx?|png|jpe?g)$/i.test(destination.pathname)) return;
-        show();
+        hideTimer = window.setTimeout(show, 250);
     });
     document.addEventListener('submit', (event) => {
         const form = event.target;
         const target = event.submitter?.formTarget || form.target;
         if (event.defaultPrevented || (target && target !== '_self') || form.hasAttribute('data-no-loader') || form.method === 'dialog') return;
         const destination = new URL(event.submitter?.formAction || form.action, location.href);
-        if (destination.origin === location.origin) show();
+        if (destination.origin === location.origin) hideTimer = window.setTimeout(show, 250);
     });
 })();
 
 // Component skeletons are removed as soon as the parsed page is ready.
 (() => {
     const root = document.documentElement;
-    root.classList.add('sc-components-loading');
+    root.classList.remove('sc-components-loading');
     const finish = () => {
         root.classList.remove('sc-components-loading');
         document.querySelectorAll('main').forEach(main => main.removeAttribute('aria-busy'));

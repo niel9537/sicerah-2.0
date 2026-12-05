@@ -12,11 +12,12 @@ use App\Services\PasadaService;
 use App\Services\PlanningRegister;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 
 class LandingController extends Controller
 {
-    public function index(Request $request, IndicatorDataService $indicatorData, BpsService $bps, PasadaService $pasada, PlanningRegister $planning): View
+    public function index(Request $request, IndicatorDataService $indicatorData, PlanningRegister $planning): View
     {
         $tahunRange = range(2023, 2030);
         $tahun = (int) $request->integer('tahun', min(max((int) now()->year, 2023), 2030));
@@ -24,7 +25,10 @@ class LandingController extends Controller
             $tahun = min(max((int) now()->year, 2023), 2030);
         }
 
-        $indikatorDaerah = $this->indikatorBeranda($indicatorData, $tahunRange, $tahun);
+        $indikatorDaerah = Cache::store('file')->remember(
+            'landing:indicators:v1:'.$tahun, 60,
+            fn () => $this->indikatorBeranda($indicatorData, $tahunRange, $tahun)
+        );
 
         $planningContent = $planning->publicContent();
         $planningPeriod = $planning->publicPeriod($tahun);
@@ -46,6 +50,15 @@ class LandingController extends Controller
         $latestNews = Publication::published()->where('kategori', 'Berita')
             ->orderByDesc('published_at')->orderByDesc('id')->first();
 
+        return view('landing', compact(
+            'carouselPublications', 'latestNews', 'tahun', 'tahunRange', 'indikatorDaerah',
+            'ringkasanMakro', 'planningContent', 'planningPeriod',
+            'jdihTerbaru', 'terakhirDiperbarui'
+        ));
+    }
+
+    public function externalPublications(BpsService $bps, PasadaService $pasada): View
+    {
         $bpsPublications = [];
         $bpsPublicationsUnavailable = false;
         try {
@@ -62,12 +75,9 @@ class LandingController extends Controller
             ->concat($pasadaLocal['data'] ?? [])->take(2);
         $pasadaItems = $pasadaLocalItems->concat($pasadaItems->where('region', 'sumut')->take(4 - $pasadaLocalItems->count()));
 
-        return view('landing', compact(
+        return view('landing._external-publications', compact(
             'bpsPublications', 'bpsPublicationsUnavailable',
             'pasadaPublications', 'pasadaLocal', 'pasadaItems',
-            'carouselPublications', 'latestNews', 'tahun', 'tahunRange', 'indikatorDaerah',
-            'ringkasanMakro', 'planningContent', 'planningPeriod',
-            'jdihTerbaru', 'terakhirDiperbarui'
         ));
     }
 
