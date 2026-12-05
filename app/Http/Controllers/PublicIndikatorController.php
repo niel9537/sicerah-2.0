@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Indikator;
+use App\Models\Opd;
 use App\Models\RpjmdIndicatorSource;
 use App\Services\IndicatorDataService;
 use Illuminate\Http\Request;
@@ -35,57 +36,75 @@ class PublicIndikatorController extends Controller
         $aspek = trim((string) $request->input('aspek', ''));
         $opd = trim((string) $request->input('opd', ''));
         $lingkup = $jenis === 'IKU' && $request->input('lingkup') === 'opd' ? 'opd' : null;
-        $bagian = '';
+        $bagian = $jenis === 'IKK' ? 'IKK' : strtoupper((string) $request->input('bagian'));
+        $bagian = in_array($jenis, ['IKD', 'IKK'], true) && in_array($bagian, ['IKD', 'IKK'], true) ? $bagian : '';
 
-        if (Indikator::catalogReady()) {
-            $bagian = $jenis === 'IKK' ? 'IKK' : strtoupper((string) $request->input('bagian'));
+        $terpadu = Indikator::catalogReady();
+        $sumber = ! $terpadu && RpjmdIndicatorSource::tersedia();
+        $sumberDaerah = $sumber ? RpjmdIndicatorSource::query()
+            ->where(fn ($query) => $query->where('jenis', '!=', 'IKU')->orWhereNull('perangkat_daerah'))
+            ->selectRaw('jenis, COUNT(*) AS jumlah')->groupBy('jenis')->pluck('jumlah', 'jenis') : collect();
+        $jenisSumber = $bagian ?: $jenis;
+        $bank = Indikator::aktif()->katalogBankData();
+        $lihatBank = in_array($jenis, ['IKD', 'IKK'], true);
+        $pakaiBankLama = ! $sumberDaerah->has('IKD') && (clone $bank)->bankData()->exists();
+        $pakaiSumber = $lingkup === 'opd'
+            ? $sumber && RpjmdIndicatorSource::iku()->perangkatDaerah()->exists()
+            : $sumberDaerah->has($jenisSumber);
+        if ($lihatBank) {
+            $pakaiSumber = ! $pakaiBankLama && ($bagian !== '' ? $pakaiSumber : $sumberDaerah->hasAny(['IKD', 'IKK']));
+        }
+
+        $sumberBank = $pakaiBankLama ? collect() : $sumberDaerah;
+        $jumlahIkd = $sumberBank->get('IKD') ?? (clone $bank)->ikd()->count();
+        $jumlahIkk = $sumberBank->get('IKK') ?? (clone $bank)->ikk()->count();
+        $counts = [
+            'IKD' => $terpadu ? $bank->count() : $jumlahIkd + $jumlahIkk,
+            'IKD_ASPEK' => $jumlahIkd,
+            'IKK' => $jumlahIkk,
+            'IKU' => $sumberDaerah->get('IKU') ?? Indikator::aktif()->ikuDaerah()->count(),
+            'MAKRO' => Indikator::aktif()->makro()->count(),
+        ];
+
+        if (! $pakaiSumber) {
             $jenis = $jenis === 'IKK' ? 'IKD' : $jenis;
-            $bagian = $jenis === 'IKD' && in_array($bagian, ['IKD', 'IKK'], true) ? $bagian : '';
             $daftar = Indikator::aktif()
                 ->when($jenis === 'IKD', fn ($query) => $query->katalogBankData())
                 ->when($jenis === 'IKU', fn ($query) => $query->ikuUntuk($lingkup ?? 'daerah'))
                 ->when($jenis === 'MAKRO', fn ($query) => $query->makro())
                 ->when($bagian, fn ($query) => $query->kategori($bagian));
             $aspekList = (clone $daftar)->whereNotNull('aspek')->distinct()->orderBy('aspek')->pluck('aspek');
-            $opdList = (clone $daftar)->whereNotNull('nama_opd_sumber')->distinct()->orderBy('nama_opd_sumber')->pluck('nama_opd_sumber');
+            $opdList = $terpadu
+                ? (clone $daftar)->whereNotNull('nama_opd_sumber')->distinct()->orderBy('nama_opd_sumber')->pluck('nama_opd_sumber')
+                : Opd::whereIn('id', (clone $daftar)->select('opd_id'))->whereNotNull('nama')->distinct()->orderBy('nama')->pluck('nama');
             $results = $daftar->with(['opd', 'targets', 'realisasis'])
                 ->when($q !== '', fn ($query) => $query->where('nama', 'like', "%{$q}%"))
                 ->when($aspek !== '', fn ($query) => $query->where('aspek', $aspek))
-                ->when($opd !== '', fn ($query) => $query->where('nama_opd_sumber', $opd))
+                ->when($opd !== '', fn ($query) => $terpadu
+                    ? $query->where('nama_opd_sumber', $opd)
+                    : $query->whereHas('opd', fn ($unit) => $unit->where('nama', $opd)))
                 ->when($jenis === 'IKD', fn ($query) => $query->urutBankData())
                 ->orderBy('urutan')->orderBy('nama')->orderBy('id');
             $present = fn (Indikator $item) => $indicatorData->present($item, $tahunRange, $tahun);
             $indikatorList = $jenis === 'IKD'
                 ? $results->paginate(Indikator::BANK_DATA_PER_PAGE)->withQueryString()->through($present)
                 : $results->get()->map($present);
-            $bank = Indikator::aktif()->katalogBankData();
-            $counts = [
-                'IKD' => $bank->count(),
-                'IKD_ASPEK' => (clone $bank)->ikd()->count(),
-                'IKK' => (clone $bank)->ikk()->count(),
-                'IKU' => Indikator::aktif()->ikuDaerah()->count(),
-                'MAKRO' => Indikator::aktif()->makro()->count(),
-            ];
-
             return view('indikator.publik', compact(
                 'tahun', 'tahunRange', 'jenis', 'bagian', 'q', 'aspek', 'opd', 'lingkup',
                 'indikatorList', 'aspekList', 'opdList', 'counts'
             ));
         }
 
-        // Ambil sources berdasarkan jenis
-        $query = RpjmdIndicatorSource::with([
-            'indikator.realisasis' => fn($q) => $q->whereBetween('tahun', [2024, 2030]),
-        ])->orderBy('file')->orderBy('baris');
+        $jenis = $jenis === 'IKK' ? 'IKD' : $jenis;
+        $daftar = RpjmdIndicatorSource::whereIn('jenis', $lihatBank && $bagian === '' ? ['IKD', 'IKK'] : [$jenisSumber])
+            ->when($jenis === 'IKU', fn ($query) => $lingkup === 'opd' ? $query->perangkatDaerah() : $query->daerah());
+        $aspekList = (clone $daftar)->whereNotNull('kelompok')->distinct()->orderBy('kelompok')->pluck('kelompok');
+        $opdList = (clone $daftar)->whereNotNull('perangkat_daerah')->distinct()->orderBy('perangkat_daerah')->pluck('perangkat_daerah');
 
-        if ($jenis === 'IKU') {
-            $query->where('jenis', 'IKU');
-        } elseif ($jenis === 'IKK') {
-            $query->where('jenis', 'IKK');
-        } else {
-            // IKD = Bank Data
-            $query->where('jenis', 'IKD');
-        }
+        $query = $daftar->with([
+            'indikator.targets' => fn ($q) => $q->whereBetween('tahun', [2023, 2030]),
+            'indikator.realisasis' => fn ($q) => $q->whereBetween('tahun', [2023, 2030]),
+        ])->orderBy('file')->orderBy('baris');
 
         if ($q) {
             $query->where('nama', 'like', "%{$q}%");
@@ -101,27 +120,6 @@ class PublicIndikatorController extends Controller
         $indikatorList = in_array($jenis, ['IKD', 'IKK'], true)
             ? $query->orderBy('id')->paginate(Indikator::BANK_DATA_PER_PAGE)->withQueryString()->through($present)
             : $query->get()->map($present);
-
-        // Daftar filter unik
-        $aspekList = RpjmdIndicatorSource::where('jenis', $jenis)
-            ->whereNotNull('kelompok')
-            ->distinct()
-            ->orderBy('kelompok')
-            ->pluck('kelompok');
-
-        $opdList = RpjmdIndicatorSource::where('jenis', $jenis)
-            ->whereNotNull('perangkat_daerah')
-            ->distinct()
-            ->orderBy('perangkat_daerah')
-            ->pluck('perangkat_daerah');
-
-        // Counts per jenis untuk tab
-        $counts = [
-            'IKD' => RpjmdIndicatorSource::where('jenis', 'IKD')->count(),
-            'IKU' => RpjmdIndicatorSource::where('jenis', 'IKU')->count(),
-            'IKK' => RpjmdIndicatorSource::where('jenis', 'IKK')->count(),
-            'MAKRO' => 0,
-        ];
 
         return view('indikator.publik', compact(
             'tahun', 'tahunRange', 'jenis', 'bagian', 'q', 'aspek', 'opd',

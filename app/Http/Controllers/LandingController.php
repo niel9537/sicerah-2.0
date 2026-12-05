@@ -79,9 +79,15 @@ class LandingController extends Controller
 
     private function indikatorBeranda(IndicatorDataService $data, array $years, int $year): Collection
     {
-        if (Indikator::catalogReady()) {
+        $sources = collect();
+        if (! Indikator::catalogReady() && RpjmdIndicatorSource::tersedia()) {
+            $sources = RpjmdIndicatorSource::iku()->daerah()
+                ->with(['indikator.targets', 'indikator.realisasis'])->orderBy('baris')->get()->unique('indikator_id');
+        }
+
+        if ($sources->isEmpty()) {
             return Indikator::aktif()
-                ->where(fn ($query) => $query->where('lingkup', 'daerah')->orWhere(fn ($q) => $q->whereNull('lingkup')->whereNull('opd_id')))
+                ->lingkupDaerah()
                 ->where(fn ($query) => $query->iku()->orWhere('is_makro', true))
                 ->with(['targets', 'realisasis', 'opd'])->orderBy('urutan')->orderBy('nama')->get()
                 ->map(function ($item) use ($data, $years, $year) {
@@ -92,9 +98,7 @@ class LandingController extends Controller
                 });
         }
 
-        return RpjmdIndicatorSource::where('jenis', 'IKU')->whereNull('perangkat_daerah')
-            ->with('indikator.realisasis')->orderBy('baris')->get()->unique('indikator_id')->values()
-            ->map(fn ($item) => $data->presentRpjmd($item, $years, $year));
+        return $sources->values()->map(fn ($item) => $data->presentRpjmd($item, $years, $year));
     }
 
     /** @return array<string,mixed> */

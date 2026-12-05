@@ -3,11 +3,17 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Schema;
 
 class RpjmdIndicatorSource extends Model
 {
     protected $guarded = ['id'];
     protected $casts = ['targets' => 'array'];
+
+    public static function tersedia(): bool
+    {
+        return Schema::hasTable((new self)->getTable());
+    }
 
     public function indikator()
     {

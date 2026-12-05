@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Indikator;
+use App\Models\Opd;
 use App\Services\IndicatorPlanningAnalysis;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -27,10 +28,15 @@ class PlanningAnalysisController extends Controller
             'IKK' => $query->ikk(),
             'MAKRO' => $query->makro(),
         };
-        $opds = (clone $query)->whereNotNull('kode_opd_sumber')->select('kode_opd_sumber', 'nama_opd_sumber')
-            ->distinct()->orderBy('nama_opd_sumber')->pluck('nama_opd_sumber', 'kode_opd_sumber');
+        $punyaOpdSumber = Indikator::catalogReady();
+        $opds = $punyaOpdSumber
+            ? (clone $query)->whereNotNull('kode_opd_sumber')->select('kode_opd_sumber', 'nama_opd_sumber')
+                ->distinct()->orderBy('nama_opd_sumber')->pluck('nama_opd_sumber', 'kode_opd_sumber')
+            : Opd::whereIn('id', (clone $query)->select('opd_id'))->whereNotNull('kode')->orderBy('nama')->pluck('nama', 'kode');
         $items = $query->when($filters['q'] ?? '', fn ($q, $text) => $q->where('nama', 'like', '%'.$text.'%'))
-            ->when($filters['kode_opd'] ?? '', fn ($q, $code) => $q->where('kode_opd_sumber', $code))
+            ->when($filters['kode_opd'] ?? '', fn ($q, $code) => $punyaOpdSumber
+                ? $q->where('kode_opd_sumber', $code)
+                : $q->whereHas('opd', fn ($unit) => $unit->where('kode', $code)))
             ->with(['opd', 'targets' => fn ($q) => $q->where('tahun', $tahun),
                 'realisasis' => fn ($q) => $q->where('tahun', '<=', $tahun)])
             ->when($jenis === 'IKD', fn ($q) => $q->urutBankData())

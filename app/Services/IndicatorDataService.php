@@ -98,19 +98,18 @@ class IndicatorDataService
     {
         $indicator = $source->relationLoaded('indikator') ? $source->indikator : null;
         $realisations = $indicator?->relationLoaded('realisasis') ? $indicator->realisasis : collect();
+        $targets = $indicator?->relationLoaded('targets') ? $indicator->targets : collect();
         $sourceTargets = is_array($source->targets) ? $source->targets : [];
 
         $points = [];
 
         foreach ($years as $year) {
-            if ($year === 2024) {
+            $baselineParsed = $year === 2024 ? $this->parser->parse($source->baseline_2024) : null;
+            if ($baselineParsed && $baselineParsed['type'] !== 'empty') {
                 // Baseline 2024 adalah rujukan dasar indikator RPJMD
-                $baselineParsed = $this->parser->parse($source->baseline_2024);
-                $hasBaseline = $baselineParsed['type'] !== 'empty';
-
                 $points[$year] = [
                     'year' => $year,
-                    'source' => $hasBaseline ? 'baseline' : null,
+                    'source' => 'baseline',
                     'raw' => $source->baseline_2024,
                     'type' => $baselineParsed['type'],
                     'graph' => $baselineParsed['graph'],
@@ -127,6 +126,10 @@ class IndicatorDataService
 
             // Target tahun 2025 s/d 2030 dari dokumen resmi RPJMD
             $targetRaw = $sourceTargets[(string) $year] ?? $sourceTargets[$year] ?? null;
+            if (! $this->usable($targetRaw)) {
+                $targetRaw = $targets->first(fn ($row) => (int) $row->tahun === $year && (int) $row->triwulan === 0)
+                    ?->getRawOriginal('target');
+            }
             $targetParsed = $this->parser->parse($targetRaw);
 
             // Bila indikator sudah terhubung ke modul pelaporan aktif, periksa realisasi riilnya

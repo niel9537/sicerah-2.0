@@ -18,19 +18,28 @@ class DashboardController extends Controller
     public function __invoke(Request $request, IndicatorDataService $indicatorData): View
     {
         $tahun = (int) $request->input('tahun', now()->year);
+        $sumber = ! Indikator::catalogReady() && RpjmdIndicatorSource::tersedia() ? RpjmdIndicatorSource::query() : null;
+        $bank = Indikator::aktif()->katalogBankData();
+        $jumlahIkd = $sumber ? (clone $sumber)->ikd()->count() : 0;
+        $pakaiBankLama = ! $jumlahIkd && (clone $bank)->bankData()->exists();
+        $jumlahIkk = $sumber && ! $pakaiBankLama ? (clone $sumber)->ikk()->count() : 0;
+        $jumlahIkk = $jumlahIkk ?: (clone $bank)->ikk()->count();
+        $ikuSources = $sumber ? (clone $sumber)->iku()->daerah()
+            ->with(['indikator.targets', 'indikator.realisasis'])->orderBy('baris')->get() : collect();
+        $totalSumber = $sumber?->count() ?? 0;
 
         // Stats dari dokumen resmi RPJMD 2025–2030
         $stats = [
-            'total_rpjmd' => RpjmdIndicatorSource::count(),
-            'iku'         => RpjmdIndicatorSource::where('jenis', 'IKU')->count(),
-            'ikd'         => RpjmdIndicatorSource::where('jenis', 'IKD')->count(),
-            'ikk'         => RpjmdIndicatorSource::where('jenis', 'IKK')->count(),
+            'total_rpjmd' => $totalSumber ?: Indikator::aktif()->count(),
+            'iku'         => $ikuSources->count() ?: Indikator::aktif()->ikuDaerah()->count(),
+            'ikd'         => $jumlahIkd ? $jumlahIkd + $jumlahIkk : $bank->count(),
+            'ikk'         => $jumlahIkk,
             'lkpj'        => Lkpj::where('tahun', $tahun)->count(),
             'evaluasi'    => EvaluasiRenja::whereHas('periode', fn ($q) => $q->where('tahun', $tahun))->count(),
         ];
 
         // Overview sebaran indikator RPJMD per lingkup dan kelompok
-        $indicatorOverview = [
+        $indicatorOverview = $totalSumber ? [
             'total'   => $stats['total_rpjmd'],
             'daerah'  => RpjmdIndicatorSource::whereNull('perangkat_daerah')->count(),
             'opd'     => RpjmdIndicatorSource::whereNotNull('perangkat_daerah')->count(),
@@ -39,33 +48,20 @@ class DashboardController extends Controller
                 ->selectRaw('kelompok, count(*) as aggregate')
                 ->orderByDesc('aggregate')
                 ->pluck('aggregate', 'kelompok'),
+        ] : [
+            'total' => $stats['total_rpjmd'],
+            'daerah' => Indikator::aktif()->lingkupDaerah()->count(),
+            'opd' => Indikator::aktif()->lingkupOpd()->count(),
+            'groups' => Indikator::aktif()->whereNotNull('aspek')->groupBy('aspek')
+                ->selectRaw('aspek, count(*) as aggregate')->orderByDesc('aggregate')->pluck('aggregate', 'aspek'),
         ];
 
         // 12 IKU Daerah untuk sorotan utama kinerja RPJMD
-        $ikuSources = RpjmdIndicatorSource::where('jenis', 'IKU')
-            ->with(['indikator.realisasis' => fn ($q) => $q->where('tahun', $tahun)])
-            ->orderBy('baris')
-            ->get();
-
-        $macroHighlights = $ikuSources->map(
-            fn (RpjmdIndicatorSource $src) => $indicatorData->presentRpjmd($src, range(2024, 2030), $tahun)
-        )->values();
-        if (Indikator::catalogReady()) {
-            $stats['total_rpjmd'] = Indikator::aktif()->count();
-            $stats['ikd'] = Indikator::aktif()->katalogBankData()->count();
-            $stats['iku'] = Indikator::aktif()->ikuDaerah()->count();
-            $stats['ikk'] = Indikator::aktif()->katalogBankData()->ikk()->count();
-            $indicatorOverview = [
-                'total' => $stats['total_rpjmd'],
-                'daerah' => Indikator::aktif()->where('lingkup', 'daerah')->count(),
-                'opd' => Indikator::aktif()->where('lingkup', 'opd')->count(),
-                'groups' => Indikator::aktif()->whereNotNull('aspek')->groupBy('aspek')
-                    ->selectRaw('aspek, count(*) as aggregate')->orderByDesc('aggregate')->pluck('aggregate', 'aspek'),
-            ];
-            $macroHighlights = Indikator::aktif()->ikuDaerah()
+        $macroHighlights = $ikuSources->isNotEmpty()
+            ? $ikuSources->map(fn ($source) => $indicatorData->presentRpjmd($source, range(2023, 2030), $tahun))
+            : Indikator::aktif()->ikuDaerah()
                 ->with(['targets', 'realisasis', 'opd'])->orderBy('urutan')->get()
                 ->map(fn ($item) => $indicatorData->present($item, range(2023, 2030), $tahun));
-        }
 
         // Progress pengisian: berapa sub kegiatan yg sudah punya realisasi TW berjalan
         $totalSub    = SubKegiatan::count();

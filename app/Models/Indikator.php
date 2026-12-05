@@ -94,13 +94,13 @@ class Indikator extends Model
 
     public function scopeIku($q)
     {
-        if (Schema::hasColumn('indikator', 'identitas_katalog')) {
+        if (Schema::hasColumn('indikator', 'identitas_katalog') || ! RpjmdIndicatorSource::tersedia()) {
             return $q->where(fn ($query) => $query->where('jenis', 'IKU')->orWhere('is_iku', true));
         }
         return $q->where(function ($query) {
             $query->where('jenis', 'IKU')->orWhere(function ($legacy) {
                 $legacy->where('is_iku', true)->whereNotExists(function ($source) {
-                    $source->selectRaw('1')->from('rpjmd_indicator_sources')->where('jenis', 'IKU');
+                    $source->selectRaw('1')->from('rpjmd_indicator_sources')->where('jenis', 'IKU')->whereNull('perangkat_daerah');
                 });
             });
         });
@@ -114,16 +114,26 @@ class Indikator extends Model
 
     public function scopeIkuDaerah($query)
     {
+        return $query->iku()->lingkupDaerah();
+    }
+
+    public function scopeLingkupDaerah($query)
+    {
         return Schema::hasColumn('indikator', 'lingkup')
-            ? $query->iku()->where(fn ($q) => $q->where('lingkup', 'daerah')->orWhere(fn ($old) => $old->whereNull('lingkup')->whereNull('opd_id')))
-            : $query->iku()->whereNull('opd_id');
+            ? $query->where(fn ($q) => $q->where('lingkup', 'daerah')->orWhere(fn ($old) => $old->whereNull('lingkup')->whereNull('opd_id')))
+            : $query->whereNull('opd_id');
     }
 
     public function scopeIkuOpd($query)
     {
+        return $query->iku()->lingkupOpd();
+    }
+
+    public function scopeLingkupOpd($query)
+    {
         return Schema::hasColumn('indikator', 'lingkup')
-            ? $query->iku()->where(fn ($q) => $q->where('lingkup', 'opd')->orWhere(fn ($old) => $old->whereNull('lingkup')->whereNotNull('opd_id')))
-            : $query->iku()->whereNotNull('opd_id');
+            ? $query->where(fn ($q) => $q->where('lingkup', 'opd')->orWhere(fn ($old) => $old->whereNull('lingkup')->whereNotNull('opd_id')))
+            : $query->whereNotNull('opd_id');
     }
 
     public function scopeIkuUntuk($query, string $lingkup)
