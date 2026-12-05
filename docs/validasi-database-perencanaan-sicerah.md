@@ -1,5 +1,13 @@
 # Validasi database perencanaan SICERAH
 
+## Audit pemulihan 6 Desember 2026
+
+Database aktif `sicerah_recovered` port 3308 telah dipulihkan dari salinan direktori `database-local/data` terbaru, bukan dari database XAMPP lama `bappeli4_sicerah123`. Seluruh 60 tabel memiliki checksum identik dengan sumber terbaru. Dashboard, daftar publik, dan daftar admin masing-masing menampilkan 410 baris Bank Data (279 IKD dan 131 IKK). Record historis tetap diarsipkan.
+
+Register memuat 3 dokumen, 11.146 baris sumber, 64.230 nilai kinerja, dan 42.742 nilai keuangan. Satu usulan Pojok Warga juga ikut dipulihkan. Semua migrasi sudah dijalankan. Direktori aktif MySQL bersih adalah `D:/SICERAH-db-recovery-20261206/clean`; konfigurasi XAMPP dan skrip startup sudah diarahkan ke instance ini.
+
+Ekspor final adalah `D:/SICERAH-db-recovery-20261206/sicerah-hosting-verified-410.sql`. Uji impor ke database terpisah menghasilkan checksum identik pada seluruh 60 tabel. File berisi DROP TABLE untuk mengganti tabel bernama sama. Ekspor terdahulu `sicerah-import-hosting.sql` bersumber dari database lama dan tidak boleh digunakan. Kesamaan checksum memastikan kesesuaian dengan sumber lokal yang ditemukan, bukan dengan perubahan khusus hosting yang belum dibandingkan.
+
 Pemeriksaan dilakukan pada 5 Desember 2026 di MariaDB lokal `sicerah_recovered` port 3308. Laravel menggunakan database ini. Backup sebelum migrasi dan salinan SQL setelah migrasi tersimpan di direktori `database-local` di luar document root.
 
 ## Hasil impor dan rekonsiliasi
