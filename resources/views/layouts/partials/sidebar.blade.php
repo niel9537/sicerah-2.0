@@ -94,10 +94,10 @@
     {{-- Brand Header with Official SICERAH Logo --}}
     <div class="flex items-center justify-center h-24 px-5 border-b border-white/5 bg-[#300810]">
         <a href="{{ route($currentRole === 'inspektorat' ? 'prosn.index' : 'dashboard') }}" class="flex items-center justify-center w-full group py-2">
-            <div class="logo-shimmer-wrapper logo-shimmer-dark">
-                <img src="{{ asset('images/logo-sicerah-dark.png') }}"
+            <div class="logo-shimmer-wrapper rounded-lg bg-white px-2 py-1">
+                <img src="{{ asset('images/logo-sicerah-emas.webp') }}"
                      alt="SICERAH Nias Barat"
-                     class="h-12 w-auto max-w-full object-contain filter drop-shadow-[0_2px_12px_rgba(217,167,46,0.25)] transition-transform group-hover:scale-105">
+                     class="h-12 w-auto max-w-full object-contain transition-transform group-hover:scale-105">
             </div>
         </a>
     </div>

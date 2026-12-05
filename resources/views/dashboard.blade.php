@@ -12,7 +12,7 @@
             <div class="max-w-2xl">
                 <div class="flex flex-wrap items-center gap-3 mb-4">
                     <div class="logo-shimmer-wrapper">
-                        <img src="{{ asset('images/logo-sicerah.png') }}" alt="SICERAH" class="h-10 w-auto max-w-[200px] object-contain">
+                        <img src="{{ asset('images/logo-sicerah-emas.webp') }}" alt="SICERAH" class="h-10 w-auto max-w-[200px] object-contain">
                     </div>
                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200/80 text-amber-800 text-xs font-bold uppercase tracking-wider">
                         <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
