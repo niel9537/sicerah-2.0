@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class CitizenProposal extends Model
 {
-    protected $fillable = ['name', 'title', 'category', 'village', 'district', 'description', 'latitude', 'longitude', 'status'];
+    protected $fillable = ['name', 'title', 'category', 'village', 'district', 'description', 'evidence_photo', 'evidence_mime', 'latitude', 'longitude', 'status'];
 
     public function comments(): HasMany
     {

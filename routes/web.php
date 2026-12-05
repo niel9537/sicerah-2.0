@@ -34,6 +34,7 @@ Route::get('/', [LandingController::class, 'index'])->name('landing');
 Route::get('/spasial/pojok-warga', [\App\Http\Controllers\CitizenProposalController::class, 'index'])->name('citizen.index');
 Route::post('/spasial/pojok-warga', [\App\Http\Controllers\CitizenProposalController::class, 'store'])->middleware('throttle:5,60')->name('citizen.store');
 Route::get('/spasial/pojok-warga/{proposal}', [\App\Http\Controllers\CitizenProposalController::class, 'show'])->whereNumber('proposal')->name('citizen.show');
+Route::get('/spasial/pojok-warga/{proposal}/foto', [\App\Http\Controllers\CitizenProposalController::class, 'photo'])->whereNumber('proposal')->name('citizen.photo');
 Route::post('/spasial/pojok-warga/{proposal}/komentar', [\App\Http\Controllers\CitizenProposalController::class, 'comment'])->middleware('throttle:10,60')->whereNumber('proposal')->name('citizen.comment');
 Route::post('/api/asisten-indikator', \App\Http\Controllers\IndicatorAssistantController::class)
     ->middleware('throttle:10,1')->name('indikator.assistant');

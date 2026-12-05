@@ -35,6 +35,15 @@ class CitizenProposalController extends Controller
         return view('citizen.show', compact('proposal', 'comments'));
     }
 
+    public function photo(CitizenProposal $proposal)
+    {
+        abort_unless(in_array($proposal->status, ['pending', 'published'], true) && $proposal->evidence_photo, 404);
+        return response($proposal->evidence_photo, 200, [
+            'Content-Type' => $proposal->evidence_mime ?: 'image/jpeg',
+            'Cache-Control' => 'public, max-age=86400',
+        ]);
+    }
+
     public function store(Request $request)
     {
         $data = $request->validate([
@@ -44,11 +53,13 @@ class CitizenProposalController extends Controller
             'village' => ['required', 'string', 'max:120'],
             'district' => ['required', 'string', 'max:120'],
             'description' => ['required', 'string', 'min:20', 'max:3000'],
+            'evidence_photo' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'latitude' => ['required', 'numeric', 'between:-1.5,2.5'],
             'longitude' => ['required', 'numeric', 'between:96,99'],
         ]);
         $validVillage = $this->villages()->contains(fn ($v) => $v['district'] === $data['district'] && $v['village'] === $data['village']);
         if (! $validVillage) throw \Illuminate\Validation\ValidationException::withMessages(['village' => 'Desa tidak sesuai dengan kecamatan yang dipilih.']);
+        [$data['evidence_photo'], $data['evidence_mime']] = $this->compressPhoto($request->file('evidence_photo'));
         $data['status'] = 'pending';
         CitizenProposal::create($data);
         return redirect()->route('citizen.index')->with('success', 'Usulan langsung tampil di daftar dan peta dengan status belum ditinjau.');
@@ -76,5 +87,20 @@ class CitizenProposalController extends Controller
                 ->unique(fn ($v) => $v['district'].'|'.$v['village'])
                 ->sortBy(fn ($v) => $v['district'].'|'.$v['village'])->values();
         });
+    }
+
+    private function compressPhoto(\Illuminate\Http\UploadedFile $file): array
+    {
+        $source = @imagecreatefromstring($file->getContent());
+        if (! $source) throw \Illuminate\Validation\ValidationException::withMessages(['evidence_photo' => 'Foto tidak dapat dibaca. Pilih foto JPG, PNG, atau WebP yang valid.']);
+        $width = imagesx($source); $height = imagesy($source); $max = 1200;
+        $scale = min(1, $max / max($width, $height));
+        $targetWidth = max(1, (int) round($width * $scale)); $targetHeight = max(1, (int) round($height * $scale));
+        $canvas = imagecreatetruecolor($targetWidth, $targetHeight);
+        $white = imagecolorallocate($canvas, 255, 255, 255); imagefill($canvas, 0, 0, $white);
+        imagecopyresampled($canvas, $source, 0, 0, 0, 0, $targetWidth, $targetHeight, $width, $height);
+        ob_start(); imagejpeg($canvas, null, 72); $blob = ob_get_clean();
+        imagedestroy($source); imagedestroy($canvas);
+        return [$blob, 'image/jpeg'];
     }
 }

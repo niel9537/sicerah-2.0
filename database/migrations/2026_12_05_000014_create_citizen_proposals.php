@@ -15,6 +15,8 @@ return new class extends Migration {
             $table->string('village', 120);
             $table->string('district', 120);
             $table->text('description');
+            $table->binary('evidence_photo')->nullable();
+            $table->string('evidence_mime', 40)->nullable();
             $table->decimal('latitude', 10, 7);
             $table->decimal('longitude', 10, 7);
             $table->string('status', 20)->default('pending')->index();

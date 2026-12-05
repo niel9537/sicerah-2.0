@@ -36,7 +36,7 @@
                         <p>{{ \Illuminate\Support\Str::limit($proposal->description, 140) }}</p>
                     </div>
                     <details class="citizen-card-comments">
-                        <summary><span>{{ $proposal->created_at->translatedFormat('d M Y') }}</span><strong>{{ $proposal->comments_count }} komentar &middot; Lihat <span class="citizen-expand-arrow" aria-hidden="true">&#8964;</span></strong></summary>
+                        <summary><span>{{ $proposal->created_at->translatedFormat('d M Y') }}</span><strong>{{ $proposal->comments_count }} komentar &middot; Lihat <span class="citizen-expand-arrow" aria-hidden="true"></span></strong></summary>
                         <div class="citizen-card-comment-body">
                             @forelse($proposal->comments as $comment)
                                 <div class="citizen-inline-comment"><strong>{{ $comment->name }}</strong>@if($comment->status === 'pending')<span class="citizen-pending">Belum ditinjau</span>@endif<p>{{ $comment->body }}</p></div>
@@ -49,18 +49,22 @@
                             </form>
                         </div>
                     </details>
+                    <div class="citizen-card-photo">
+                        @if($proposal->evidence_photo)<img src="{{ route('citizen.photo', $proposal) }}" alt="Foto bukti usulan {{ $proposal->title }}" loading="lazy">@else<span aria-hidden="true">Foto bukti<br>belum ada</span>@endif
+                    </div>
                 </article>
             @empty <p class="citizen-empty">Belum ada usulan. Jadilah yang pertama mengajukan usulan.</p>
             @endforelse
             </div>{{ $proposals->links() }}
         </section>
     </div>
-    <dialog id="citizen-form" class="citizen-dialog" aria-labelledby="citizen-form-title"><form method="post" action="{{ route('citizen.store') }}">@csrf<div class="citizen-dialog-head"><h2 id="citizen-form-title">Ajukan Usulan Warga</h2><button type="button" id="citizen-close-form" aria-label="Tutup">×</button></div><p>Cukup nama Anda. Usulan langsung tampil dengan label belum ditinjau. Pilih titik lokasi di peta.</p>
+    <dialog id="citizen-form" class="citizen-dialog" aria-labelledby="citizen-form-title"><form method="post" action="{{ route('citizen.store') }}" enctype="multipart/form-data">@csrf<div class="citizen-dialog-head"><h2 id="citizen-form-title">Ajukan Usulan Warga</h2><button type="button" id="citizen-close-form" aria-label="Tutup">×</button></div><p>Cukup nama Anda. Usulan langsung tampil dengan label belum ditinjau. Pilih titik lokasi di peta.</p>
         <label>Nama pengusul<input name="name" value="{{ old('name') }}" maxlength="100" required></label>
         <label>Judul usulan<input name="title" value="{{ old('title') }}" maxlength="160" required></label>
         <label>Kategori<select name="category" required><option value="">Pilih kategori</option>@foreach(\App\Http\Controllers\CitizenProposalController::CATEGORIES as $category)<option value="{{ $category }}" @selected(old('category') === $category)>{{ $category }}</option>@endforeach</select></label>
         <div class="citizen-form-row"><label>Kecamatan<select id="citizen-district" name="district" data-old="{{ old('district') }}" required><option value="">Pilih kecamatan</option></select></label><label>Desa<select id="citizen-village" name="village" data-old="{{ old('village') }}" required disabled><option value="">Pilih kecamatan dahulu</option></select></label></div>
         <label>Alasan dan kebutuhan<textarea name="description" rows="4" maxlength="3000" required>{{ old('description') }}</textarea></label>
+        <label>Foto bukti usulan <small>(wajib, JPG/PNG/WebP maksimal 5 MB)</small><input name="evidence_photo" type="file" accept="image/jpeg,image/png,image/webp" required></label>
         <label>Titik lokasi usulan <small>(ketuk peta)</small><div id="citizen-pick-map"></div></label>
         <div class="citizen-form-row"><label>Lintang<input id="citizen-latitude" name="latitude" type="number" step="0.0000001" value="{{ old('latitude') }}" readonly required></label><label>Bujur<input id="citizen-longitude" name="longitude" type="number" step="0.0000001" value="{{ old('longitude') }}" readonly required></label></div>
         @if($errors->any())<div class="citizen-errors" role="alert">{{ implode(' · ', $errors->all()) }}</div>@endif
