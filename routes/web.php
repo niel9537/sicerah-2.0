@@ -43,7 +43,7 @@ Route::get('/konvergensi-stunting', [\App\Http\Controllers\KonvergensiController
 Route::get('/api/konvergensi-stunting/ringkasan', [\App\Http\Controllers\KonvergensiController::class, 'summary'])->name('konvergensi.summary');
 Route::get('/bps/tabel/{id}', [\App\Http\Controllers\BpsController::class, 'table'])->whereNumber('id')->name('bps.table');
 
-Route::view('/struktur-hierarki', 'public.empty', ['title' => 'Struktur Hierarki', 'section' => 'Struktur Hierarki'])->name('publik.struktur');
+Route::view('/struktur-hierarki', 'public.struktur')->name('publik.struktur');
 Route::get('/kinerja/iku-opd', [PublicIndikatorController::class, 'opd'])->name('publik.iku-opd');
 Route::get('/publikasi', [\App\Http\Controllers\PublicationController::class, 'index'])->name('publik.publikasi');
 Route::get('/publikasi/sinkronisasi-pembangunan', \App\Http\Controllers\DevelopmentSynchronizationController::class)->name('publik.sinkronisasi');
