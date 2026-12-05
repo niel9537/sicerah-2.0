@@ -15,7 +15,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link rel="stylesheet" href="{{ asset('assets/sicerah-motion.css') }}?v={{ filemtime(public_path('assets/sicerah-motion.css')) }}">
 </head>
-<body class="antialiased font-sans bg-[#fbfaf8] text-slate-800 selection:bg-amber-500 selection:text-slate-950">
+<body class="antialiased font-sans bg-white text-slate-800 selection:bg-amber-500 selection:text-slate-950">
     @include('layouts.partials.page-loader')
     <div class="min-h-screen relative flex items-center justify-center p-4 sm:p-6 overflow-hidden">
         {{-- Background decorative ambient glow --}}

@@ -11,7 +11,7 @@
         font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
     }
     body {
-        @apply bg-[#fbfaf6] text-slate-800 font-sans;
+        @apply bg-white text-slate-800 font-sans;
         font-style: normal;
     }
     em, i {
@@ -186,7 +186,7 @@ em, i, .italic {
 :root {
     --sc-red:#AD1D30; --sc-red-dark:#861827; --sc-red-deep:#68121D;
     --sc-gold:#D4A017; --sc-gold-light:#FFDA65; --sc-gold-ink:#946913;
-    --sc-ink:#21191A; --sc-bg:#FBF8F4; --sc-surface:#FFFFFF; --sc-border:#EBDDD3;
+    --sc-ink:#21191A; --sc-bg:#FFFFFF; --sc-surface:#FFFFFF; --sc-border:#EBDDD3;
     --sc-sidebar:#4A0D18; --sc-sidebar-deep:#300810; --sc-sidebar-hover:#701627;
     --sc-brand-gradient:linear-gradient(110deg,#68121D 0%,#AD1D30 60%,#861827 100%);
 }

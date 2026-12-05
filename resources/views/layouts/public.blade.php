@@ -24,7 +24,7 @@
             --sc-navy-dark: #121212;
             --sc-gold: #D4A017;
             --sc-gold-light: #FFDA65;
-            --sc-bg: @yield('page_background', '#FBF8F4');
+            --sc-bg: @yield('page_background', '#FFFFFF');
         }
         html, body {
             font-family: 'Plus Jakarta Sans', Inter, ui-sans-serif, system-ui, sans-serif;
