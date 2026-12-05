@@ -7,7 +7,7 @@
     <dialog id="sc-faq" class="sc-faq" aria-labelledby="sc-faq-title">
         <header class="sc-faq-header">
             <div><p>Halo, saya teman SICERAH!</p><h2 id="sc-faq-title">Ada yang bisa dibantu?</h2></div>
-            <button type="button" class="sc-faq-close" aria-label="Tutup pertanyaan umum" data-sc-faq-close>&times;</button>
+            <button type="button" class="sc-faq-close" aria-label="Tutup pertanyaan umum" data-sc-faq-close><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
         </header>
         <div class="sc-faq-body">
             <section class="sc-chat" aria-label="Asisten data indikator">

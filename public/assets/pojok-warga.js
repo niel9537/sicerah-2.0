@@ -25,7 +25,7 @@
         const content = document.createElement('div');
         const title = document.createElement('strong'); title.textContent = point.title; content.append(title, document.createElement('br'));
         const location = document.createElement('span'); location.textContent = point.village + ' · ' + point.category; content.append(location, document.createElement('br')); if (point.status === 'pending') { const badge = document.createElement('em'); badge.textContent = 'Belum ditinjau'; content.append(badge, document.createElement('br')); }
-        const link = document.createElement('a'); link.href = window.citizenShowBase + '/' + encodeURIComponent(point.id); link.textContent = 'Lihat usulan →'; content.append(link);
+        const link = document.createElement('a'); link.href = window.citizenShowBase + '/' + encodeURIComponent(point.id); link.textContent = 'Lihat usulan'; content.append(link);
         marker.bindPopup(content);
     });
     let picker, pin, villageLayer, geojson;

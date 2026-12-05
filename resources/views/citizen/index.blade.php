@@ -32,11 +32,11 @@
                     <div class="citizen-card-main">
                         <div class="citizen-badges"><span class="citizen-category">{{ $proposal->category }}</span>@if($proposal->status === 'pending')<span class="citizen-pending">Belum ditinjau</span>@endif</div>
                         <h3><a href="{{ route('citizen.show', $proposal) }}">{{ $proposal->title }}</a></h3>
-                        <p class="citizen-location">? {{ $proposal->village }}, Kec. {{ $proposal->district }}</p>
+                        <p class="citizen-location"><span class="citizen-location-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span>{{ $proposal->village }}, Kec. {{ $proposal->district }}</p>
                         <p>{{ \Illuminate\Support\Str::limit($proposal->description, 140) }}</p>
                     </div>
                     <details class="citizen-card-comments">
-                        <summary><span>{{ $proposal->created_at->translatedFormat('d M Y') }}</span><strong>{{ $proposal->comments_count }} komentar ? Lihat <span class="citizen-expand-arrow" aria-hidden="true">?</span></strong></summary>
+                        <summary><span>{{ $proposal->created_at->translatedFormat('d M Y') }}</span><strong>{{ $proposal->comments_count }} komentar &middot; Lihat <span class="citizen-expand-arrow" aria-hidden="true">&#8964;</span></strong></summary>
                         <div class="citizen-card-comment-body">
                             @forelse($proposal->comments as $comment)
                                 <div class="citizen-inline-comment"><strong>{{ $comment->name }}</strong>@if($comment->status === 'pending')<span class="citizen-pending">Belum ditinjau</span>@endif<p>{{ $comment->body }}</p></div>
