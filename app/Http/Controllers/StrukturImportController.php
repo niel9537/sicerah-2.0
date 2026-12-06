@@ -42,7 +42,7 @@ class StrukturImportController extends Controller
 
     public function form(): View
     {
-        $opdList = Opd::orderBy('nama')->get();
+        $opdList = app(\App\Services\OpdDirectory::class)->options();
 
         return view('master.struktur.import', compact('opdList'));
     }

@@ -7,7 +7,7 @@
 <textarea name="content_json" id="renja-content" hidden>{{ old('content_json', json_encode($document->content)) }}</textarea>
 <div class="renja-toolbar">
     <div><a href="{{ route('cms.renja.index') }}" class="text-sm text-red-800">← Semua dokumen</a><h1 class="text-xl font-bold">Editor Renja · {{ $document->opd->nama }}</h1><p id="renja-save-state" class="text-sm text-slate-500">Tersimpan · revisi {{ $document->revision }}</p></div>
-    <div class="flex flex-wrap gap-2"><button type="submit" class="bg-red-900 text-white px-4 py-2 rounded-lg">Simpan</button><a target="_blank" rel="noopener" href="{{ route('cms.renja.preview', $document) }}" class="border px-3 py-2 rounded-lg">Pratinjau</a><a data-export href="{{ route('cms.renja.export', [$document, 'docx']) }}" class="border px-3 py-2 rounded-lg">Word .docx</a><a data-export href="{{ route('cms.renja.export', [$document, 'pdf']) }}" class="border px-3 py-2 rounded-lg">PDF</a></div>
+    <div class="cms-actions"><button type="submit" class="cms-action cms-action-primary">Simpan</button><a data-export target="_blank" rel="noopener" href="{{ route('cms.renja.preview', $document) }}" class="cms-action">Lihat dokumen</a><a data-export href="{{ route('cms.renja.export', [$document, 'docx']) }}" class="cms-action">Word .docx</a><a data-export href="{{ route('cms.renja.export', [$document, 'pdf']) }}" class="cms-action">PDF</a></div>
 </div>
 <div class="grid md:grid-cols-2 gap-4 my-4">
     <label>Judul dokumen<input name="title" value="{{ old('title', $document->title) }}" required maxlength="255" class="block w-full border-slate-300 rounded mt-1"></label>

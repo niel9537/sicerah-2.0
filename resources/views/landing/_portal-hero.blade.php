@@ -16,7 +16,7 @@ if (empty($slides)) {
         'description' => 'SICERAH mengintegrasikan data perencanaan, kinerja, dan informasi spasial untuk pembangunan Kabupaten Nias Barat yang transparan dan akuntabel.',
         'button' => 'Jelajahi Data',
         'url' => route('indikator.publik'),
-        'image_url' => asset('images/bappelitbangda-hero.png'),
+        'image_url' => asset('images/bappelitbangda-hero-small.webp'),
     ]];
 }
 @endphp
@@ -54,12 +54,12 @@ if (empty($slides)) {
                 <svg class="portal-service-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
             </a>
             <a class="portal-service-link" href="{{ route('pasada.index') }}">
-                <div class="portal-service-logo"><img src="{{ asset('images/logo-pasada.png') }}" alt="Logo PASADA" width="968" height="817" loading="lazy"></div>
+                <div class="portal-service-logo"><img src="{{ asset('images/logo-pasada-small.webp') }}" alt="Logo PASADA" width="968" height="817" loading="lazy" decoding="async"></div>
                 <div class="portal-service-text"><strong>PASADA Sumatera Utara</strong><span>Data sektoral dan publikasi</span></div>
                 <svg class="portal-service-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
             </a>
             <a class="portal-service-link" href="{{ route('konvergensi.index') }}">
-                <div class="portal-service-logo"><img src="{{ asset('images/logo-bina-bangda.png') }}" alt="Kementerian Dalam Negeri — Ditjen Bina Bangda" width="2038" height="2627" loading="lazy"></div>
+                <div class="portal-service-logo"><img src="{{ asset('images/logo-bina-bangda-small.webp') }}" alt="Kementerian Dalam Negeri — Ditjen Bina Bangda" width="2038" height="2627" loading="lazy" decoding="async"></div>
                 <div class="portal-service-text"><strong>Aksi Konvergensi Bina Bangda</strong><span>Data stunting Nias Barat</span></div>
                 <svg class="portal-service-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
             </a>

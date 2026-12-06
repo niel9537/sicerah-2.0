@@ -15,6 +15,20 @@ class RenjaDocumentTest extends TestCase
 {
     use DatabaseTransactions;
 
+    public function test_opd_options_group_aliases_and_preserve_historical_ids(): void
+    {
+        $directory = app(\App\Services\OpdDirectory::class);
+        $options = $directory->options();
+        $keys = $options->map(fn ($opd) => \App\Services\IndicatorOpdMapping::nameKey($opd->nama));
+        $this->assertCount($keys->count(), $keys->unique());
+        $bappeda = $options->first(fn ($opd) => str_contains($opd->nama, 'Perencanaan Pembangunan'));
+        $this->assertNotNull($bappeda);
+        $ids = $directory->idsFor($bappeda);
+        $this->assertContains(4, $ids);
+        $this->assertContains(26, $ids);
+        $this->assertGreaterThan(0, $bappeda->programs_count);
+    }
+
     private function document(): RenjaDocument
     {
         $opd = Opd::firstOrFail();

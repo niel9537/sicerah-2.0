@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\DB;
 
 class RenjaDraftService
 {
-    public function __construct(private IndicatorDataService $indicators) {}
+    public function __construct(private IndicatorDataService $indicators, private OpdDirectory $directory) {}
 
     public function build(Opd $opd, int $year, bool $blank = false): array
     {
@@ -17,6 +17,7 @@ class RenjaDraftService
             $sections[$key] = ['text' => '', 'tables' => []];
         }
         $name = $opd->nama;
+        $opdIds = $this->directory->idsFor($opd);
         $past = $year - 2;
         $current = $year - 1;
         $sections['1.1']['text'] = "Rencana Kerja (Renja) {$name} Kabupaten Nias Barat Tahun {$year} merupakan dokumen perencanaan tahunan sebagai pedoman penyelenggaraan program, kegiatan, dan subkegiatan sesuai tugas dan fungsi perangkat daerah.\n\nPenyusunan Renja Tahun {$year} berpedoman pada Renstra Perangkat Daerah Tahun 2025–2029 untuk menjamin keterkaitan program, kegiatan, lokasi, kelompok sasaran, serta prakiraan maju dengan arah kebijakan, tujuan dan sasaran Renstra. Penyusunan juga memperhatikan evaluasi pelaksanaan Renja Tahun {$past} dan Tahun {$current} sebagai dasar penelaahan pencapaian target, realisasi anggaran, serta kendala pelaksanaan.\n\nHasil evaluasi digunakan untuk merumuskan kegiatan alternatif dan kegiatan baru berdasarkan kebutuhan aktual serta optimalisasi pencapaian sasaran Renstra. RKPD menjabarkan RPJMD secara tahunan; Renja menjabarkan Renstra dan RKPD pada tingkat perangkat daerah serta menjadi dasar penyusunan RKA dan DPA.";
@@ -43,7 +44,7 @@ class RenjaDraftService
         $sections['6.2']['text'] = "Pelaksanaan program dan kegiatan mengacu pada dokumen anggaran yang ditetapkan. Pemantauan dan evaluasi dilaksanakan secara berkala dengan bukti pendukung yang dapat ditelusuri.";
         $sections['6.3']['text'] = "Perangkat daerah menetapkan penanggung jawab, jadwal pemantauan dan langkah perbaikan atas kendala pelaksanaan serta melaporkan hasilnya sesuai mekanisme yang berlaku.";
 
-        $records = $blank ? collect() : Indikator::aktif()->where('opd_id', $opd->id)
+        $records = $blank ? collect() : Indikator::aktif()->whereIn('opd_id', $opdIds)
             ->with(['targets', 'realisasis', 'opd'])->orderBy('nama')->get();
         $presented = $records->map(fn ($item) => $this->indicators->present($item, [$past, $current, $year], $past));
         $evaluations = [];
@@ -77,12 +78,12 @@ class RenjaDraftService
         $sections['2.2']['tables'][] = $this->table('Capaian SPM', ['Jenis pelayanan', 'Indikator', 'Satuan', '2023', '2024', '2025', 'Sumber / ketidakberlakuan']);
         $sections['2.4']['tables'][] = $this->table('Telaah Pokok Pikiran DPRD', ['Usulan', 'Lokasi', 'Program / kegiatan', 'Tindak lanjut']);
         $sections['2.5']['tables'][] = $this->table('Inovasi Bidang Urusan', ['Nama inovasi', 'Tahun', 'Permasalahan', 'Manfaat', 'Status / rencana']);
-        $goals = $blank ? collect() : $opd->tujuanPd()->with('sasaranPds')->get();
+        $goals = $blank ? collect() : \App\Models\TujuanPd::whereIn('opd_id', $opdIds)->with('sasaranPds')->get();
         $goalRows = $goals->flatMap(fn ($goal) => $goal->sasaranPds->isEmpty()
             ? [[$goal->nama, '', '', '', '', '']]
             : $goal->sasaranPds->map(fn ($target) => [$goal->nama, $target->nama, '', '', '', ''])->all())->all();
         $sections['3.1']['tables'][] = $this->table('Tujuan dan Sasaran', ['Tujuan', 'Sasaran', 'Indikator', "Capaian {$past}", "Target {$current}", "Target {$year}"], $goalRows);
-        $sections['4.1']['tables'][] = $this->table('Rencana Kerja dan Pendanaan', ['Kode', 'Program / kegiatan / subkegiatan', 'Indikator / satuan', 'Target akhir Renstra', "Realisasi {$past}", "Prakiraan {$current}", "Target {$year}", 'Pagu indikatif', 'Lokasi', 'Sumber dana', 'Prioritas nasional', 'Prioritas provinsi', 'Prioritas daerah', 'Kelompok sasaran', 'Target maju', 'Pagu maju', 'Sumber / catatan'], $blank ? [] : $this->funding($opd->id, $year));
+        $sections['4.1']['tables'][] = $this->table('Rencana Kerja dan Pendanaan', ['Kode', 'Program / kegiatan / subkegiatan', 'Indikator / satuan', 'Target akhir Renstra', "Realisasi {$past}", "Prakiraan {$current}", "Target {$year}", 'Pagu indikatif', 'Lokasi', 'Sumber dana', 'Prioritas nasional', 'Prioritas provinsi', 'Prioritas daerah', 'Kelompok sasaran', 'Target maju', 'Pagu maju', 'Sumber / catatan'], $blank ? [] : $this->funding($opdIds, $year));
         $sections['4.2']['tables'][] = $this->table('Dukungan Prioritas dan Tematik', ['Prioritas / SPM / tematik', 'Program / subkegiatan', 'Kontribusi', 'Target', 'Pendanaan', 'Sumber']);
         return [
             'content' => ['preface' => "Renja {$name} Tahun {$year} disusun sebagai pedoman pelaksanaan program dan kegiatan perangkat daerah. Dokumen ini perlu ditelaah dan dilengkapi sebelum ditetapkan.", 'signer' => '', 'signer_nip' => '', 'place_date' => '', 'sections' => $sections],
@@ -106,13 +107,13 @@ class RenjaDraftService
         return ['title' => $title, 'headers' => $headers, 'rows' => $rows ?: [array_fill(0, count($headers), '')]];
     }
 
-    private function funding(int $opd, int $year): array
+    private function funding(array $opds, int $year): array
     {
         $scopes = DB::table('planning_scopes as s')
             ->leftJoin('subkegiatan as sub', 'sub.id', '=', 's.subkegiatan_id')
             ->leftJoin('kegiatan as k', fn ($join) => $join->on('k.id', '=', DB::raw('COALESCE(s.kegiatan_id, sub.kegiatan_id)')))
             ->join('program as p', fn ($join) => $join->on('p.id', '=', DB::raw('COALESCE(s.program_id, k.program_id)')))
-            ->where('p.opd_id', $opd)->orderByRaw('COALESCE(sub.kode,k.kode,p.kode)')
+            ->whereIn('p.opd_id', $opds)->orderByRaw('COALESCE(sub.kode,k.kode,p.kode)')
             ->get(['s.id', DB::raw('COALESCE(sub.kode,k.kode,p.kode) as code'), DB::raw('COALESCE(sub.nama,k.nama,p.nama) as name')]);
         $facts = DB::table('planning_finance as f')->join('planning_documents as d', 'd.id', '=', 'f.document_id')
             ->whereIn('f.scope_id', $scopes->pluck('id'))->where('d.family', 'renstra')->where('f.measure', 'indicative')

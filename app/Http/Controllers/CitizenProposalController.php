@@ -13,7 +13,9 @@ class CitizenProposalController extends Controller
 
     public function index(Request $request)
     {
-        $query = CitizenProposal::whereIn('status', ['pending', 'published'])->withCount(['comments' => fn ($q) => $q->whereIn('status', ['pending', 'published'])])->with(['comments' => fn ($q) => $q->whereIn('status', ['pending', 'published'])->oldest()]);
+        $query = CitizenProposal::select(['id', 'name', 'title', 'category', 'village', 'district', 'description', 'latitude', 'longitude', 'status', 'created_at', 'updated_at'])
+            ->selectRaw('evidence_photo IS NOT NULL as has_evidence_photo')
+            ->whereIn('status', ['pending', 'published'])->withCount(['comments' => fn ($q) => $q->whereIn('status', ['pending', 'published'])])->with(['comments' => fn ($q) => $q->whereIn('status', ['pending', 'published'])->oldest()]);
         if ($request->filled('q')) {
             $term = mb_substr(trim((string) $request->q), 0, 100);
             $query->where(fn ($q) => $q->where('title', 'like', "%{$term}%")

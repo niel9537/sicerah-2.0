@@ -183,10 +183,10 @@
     </style>
 
     {{-- ================= SCRIPT CHART ================= --}}
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script defer src="{{ asset('assets/vendor/chart.umd.min.js') }}"></script>
     <script>
         if (typeof Chart !== 'undefined') Chart.defaults.font.family = "'Plus Jakarta Sans', sans-serif";
-        (function () {
+        document.addEventListener('DOMContentLoaded', function () {
             const el = document.getElementById('chartAnggaran');
             if (!el || typeof Chart === 'undefined') return;
             const ctx = el.getContext('2d');
@@ -251,6 +251,6 @@
             };
             updateChartTheme();
             window.addEventListener('admin-theme-change', updateChartTheme);
-        })();
+        });
     </script>
 @endsection

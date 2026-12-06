@@ -16,6 +16,7 @@
     document.querySelectorAll('[data-section]').forEach(button => button.addEventListener('click', () => {
         document.querySelectorAll('[data-panel]').forEach(panel => { panel.hidden = panel.dataset.panel !== button.dataset.section; });
         document.querySelectorAll('[data-section]').forEach(item => item.setAttribute('aria-current', String(item === button)));
+        form.querySelector(`[data-panel="${button.dataset.section}"]`).querySelectorAll('[data-tables]').forEach(renderTables);
     }));
     document.querySelector('[data-section]').setAttribute('aria-current', 'true');
     document.querySelectorAll('[data-front]').forEach(input => {
@@ -27,7 +28,10 @@
         input.value = section.text || '';
         input.addEventListener('input', () => { section.text = input.value; markDirty(); });
     });
-    document.querySelectorAll('[data-tables]').forEach(container => {
+    const rendered = new WeakSet();
+    const renderTables = container => {
+        if (rendered.has(container)) return;
+        rendered.add(container);
         const tables = content.sections[container.dataset.tables].tables;
         tables.forEach(table => {
             const wrapper = element('div'); wrapper.className = 'renja-table-wrap';
@@ -56,7 +60,7 @@
             add.addEventListener('click', () => { table.rows.push(table.headers.map(() => '')); renderRows(); markDirty(); });
             wrapper.append(add); container.append(wrapper);
         });
-    });
+    };
     form.querySelector('[name=title]').addEventListener('input', markDirty);
     form.querySelector('[name=status]').addEventListener('change', markDirty);
     form.addEventListener('submit', () => { payload.value = JSON.stringify(content); dirty = false; });

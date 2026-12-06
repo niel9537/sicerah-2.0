@@ -31,7 +31,7 @@ class Form81Controller extends Controller
         }
 
         $data    = $this->dataService->build($tahun, $opdId ? (int) $opdId : null, ! $request->boolean('entri'));
-        $opdList = Opd::orderBy('nama')->get();
+        $opdList = app(\App\Services\OpdDirectory::class)->options();
         $page = max(1, $request->integer('page', 1));
         $rows = new LengthAwarePaginator(array_slice($data['rows'], ($page - 1) * 100, 100), count($data['rows']), 100, $page, [
             'path' => $request->url(),

@@ -22,11 +22,11 @@
             @include('publications._featured', ['publication' => $latestNews, 'heading' => 'h3'])
         </section>
     @endif
-    <div x-data="{ failed: false }" x-init="setTimeout(() => fetch(@js(route('landing.external-publications')), { headers: { 'Accept': 'text/html' } }).then(response => { if (!response.ok) throw new Error(); return response.text(); }).then(html => { $refs.publications.innerHTML = html; }).catch(() => { failed = true; }), 0)">
-        <div x-ref="publications" aria-live="polite">
+    <div data-external-publications data-url="{{ route('landing.external-publications') }}">
+        <div data-publications-content aria-live="polite">
             <p class="max-w-7xl mx-auto px-4 py-4 text-sm text-slate-500">Memuat publikasi BPS dan PASADA…</p>
         </div>
-        <p x-show="failed" x-cloak class="max-w-7xl mx-auto px-4 text-sm text-slate-500">Publikasi eksternal belum dapat dimuat. <a href="{{ route('bps.index') }}">Buka BPS</a> atau <a href="{{ route('pasada.index') }}">PASADA</a>.</p>
+        <p data-publications-error hidden class="max-w-7xl mx-auto px-4 text-sm text-slate-500">Publikasi eksternal belum dapat dimuat. <a href="{{ route('bps.index') }}">Buka BPS</a> atau <a href="{{ route('pasada.index') }}">PASADA</a>.</p>
     </div>
 
 
@@ -665,7 +665,8 @@
 @endsection
 
 @push('scripts')
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script defer src="{{ asset('assets/landing-external.js') }}?v={{ filemtime(public_path('assets/landing-external.js')) }}"></script>
+<script defer src="{{ asset('assets/vendor/chart.umd.min.js') }}" onload="window.dispatchEvent(new Event('sicerah:chart-ready'))"></script>
 <script>
     if (typeof Chart !== 'undefined') {
         Chart.defaults.font.family = "'Plus Jakarta Sans', Inter, sans-serif";
@@ -909,7 +910,11 @@
             },
 
             renderChart() {
-                if (!this.selected?.has_chart || typeof Chart === 'undefined') return;
+                if (!this.selected?.has_chart) return;
+                if (typeof Chart === 'undefined') {
+                    window.addEventListener('sicerah:chart-ready', () => { if (this.modalOpen) this.renderChart(); }, { once: true });
+                    return;
+                }
                 const canvas = document.getElementById('indicatorTrendChart');
                 if (!canvas) return;
                 if (this.chart) this.chart.destroy();

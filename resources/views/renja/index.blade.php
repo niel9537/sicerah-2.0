@@ -8,11 +8,11 @@
     <label class="flex-1 min-w-64">Perangkat daerah<select name="opd_id" required class="block w-full rounded border-slate-300 mt-1">@foreach($opds as $opd)<option value="{{ $opd->id }}">{{ $opd->nama }}</option>@endforeach</select></label>
     <label>Tahun<input type="number" name="year" min="2027" max="2030" value="2027" required class="block w-28 rounded border-slate-300 mt-1"></label>
     <label class="py-2"><input type="checkbox" name="blank" value="1"> Mulai dengan tabel kosong</label>
-    <button class="bg-red-900 text-white px-5 py-2 rounded-lg">Buat draf Renja</button>
+    <button class="cms-action cms-action-primary">Buat draf Renja</button>
 </form>
 <p class="text-sm text-slate-500 mb-4">Template desk ditujukan untuk Renja 2027 dan Renstra 2025–2029. Tahun lain memerlukan penelaahan ulang ketentuan dan periode. Draf menyimpan snapshot data sehingga suntingan tidak tertimpa pembaruan database.</p>
-<div class="overflow-x-auto bg-white border rounded-xl"><table class="w-full text-sm"><thead><tr class="bg-slate-50 text-left"><th class="p-4">Dokumen</th><th>Tahun</th><th>Status</th><th>Diperbarui</th><th></th></tr></thead><tbody>
-@forelse($documents as $document)<tr class="border-t"><td class="p-4">{{ $document->title }}</td><td>{{ $document->year }}</td><td>{{ $document->status === 'review' ? 'Untuk ditelaah' : 'Draf' }}</td><td>{{ $document->updated_at->format('d/m/Y H:i') }}</td><td class="p-4"><a class="text-red-800 font-semibold" href="{{ route('cms.renja.edit', $document) }}">Buka editor →</a></td></tr>@empty<tr><td colspan="5" class="p-6 text-slate-500">Belum ada dokumen. Pilih OPD untuk membuat draf pertama.</td></tr>@endforelse
+<div class="overflow-x-auto bg-white border rounded-xl"><table class="w-full text-sm"><thead><tr class="bg-slate-50 text-left"><th class="p-4">Dokumen</th><th>Tahun</th><th>Status</th><th>Diperbarui</th><th class="p-4">Tindakan</th></tr></thead><tbody>
+@forelse($documents as $document)<tr class="border-t"><td class="p-4">{{ $document->title }}</td><td>{{ $document->year }}</td><td>{{ $document->status === 'review' ? 'Untuk ditelaah' : 'Draf' }}</td><td>{{ $document->updated_at->format('d/m/Y H:i') }}</td><td class="p-4"><div class="cms-actions"><a class="cms-action cms-action-primary" href="{{ route('cms.renja.edit', $document) }}">Buka editor</a><a class="cms-action" href="{{ route('cms.renja.preview', $document) }}" target="_blank" rel="noopener">Lihat dokumen</a></div></td></tr>@empty<tr><td colspan="5" class="p-6 text-slate-500">Belum ada dokumen. Pilih OPD untuk membuat draf pertama.</td></tr>@endforelse
 </tbody></table></div>
 <div class="mt-4">{{ $documents->links() }}</div>
 @endsection

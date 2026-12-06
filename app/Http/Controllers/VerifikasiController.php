@@ -41,7 +41,7 @@ class VerifikasiController extends Controller
             ->withQueryString();
 
         $periodeList = Periode::orderByDesc('tahun')->orderByDesc('triwulan')->get();
-        $opdList     = Opd::orderBy('nama')->get();
+        $opdList     = app(\App\Services\OpdDirectory::class)->options();
 
         return view('verifikasi.index', compact('items', 'periodeList', 'opdList', 'periodeId', 'opdId', 'status'));
     }

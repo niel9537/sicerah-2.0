@@ -33,6 +33,6 @@ class Publication extends Model
             return asset($this->cover_path);
         }
 
-        return $this->cover_path ? Storage::disk('public')->url($this->cover_path) : asset('images/bappelitbangda-hero.png');
+        return $this->cover_path ? Storage::disk('public')->url($this->cover_path) : asset('images/bappelitbangda-hero-small.webp');
     }
 }

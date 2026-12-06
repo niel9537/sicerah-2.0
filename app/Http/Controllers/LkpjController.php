@@ -33,7 +33,7 @@ class LkpjController extends Controller
             ->withQueryString();
 
         $urusanList = Urusan::orderBy('nama')->get();
-        $opdList    = Opd::orderBy('nama')->get();
+        $opdList    = app(\App\Services\OpdDirectory::class)->options();
 
         return view('lkpj.index', compact('items', 'tahun', 'q', 'urusanList', 'opdList'));
     }

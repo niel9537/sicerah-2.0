@@ -58,11 +58,9 @@ class IndikatorController extends Controller
         $opdKatalog = $arsipTersedia && ! $arsip && $lingkupIku !== 'daerah' ? $section()->whereNotNull('kode_opd_sumber')
             ->select('nama_opd_sumber', 'kode_opd_sumber')->distinct()->orderBy('nama_opd_sumber')
             ->pluck('nama_opd_sumber', 'kode_opd_sumber')->map(fn ($nama) => Str::squish((string) $nama))->filter() : collect();
-        $opdGroups = Opd::whereNotNull('nama')->orderBy('nama')->get()->filter(fn ($item) => filled($item->nama))
-            ->groupBy(fn ($item) => IndicatorOpdMapping::nameKey($item->nama));
-        $opdList = $opdGroups->map(fn ($group, $key) => $group->sortBy(fn ($item) => [
-            IndicatorWorkbook::nameKey($item->nama) !== $key, blank($item->kode), $item->id,
-        ])->first())->sortBy('nama')->values();
+        $opdDirectory = app(\App\Services\OpdDirectory::class);
+        $opdGroups = $opdDirectory->groups();
+        $opdList = $opdDirectory->options();
         $legacyOpds = $opdId ? $opdGroups->first(fn ($group) => $group->contains('id', $opdId))?->pluck('id')->all() ?? [$opdId] : [];
         if (! $kodeOpd && $legacyOpds && $opdKatalog->isNotEmpty()) {
             $codes = $section()->whereIn('opd_id', $legacyOpds)->whereNotNull('kode_opd_sumber')->distinct()->pluck('kode_opd_sumber');

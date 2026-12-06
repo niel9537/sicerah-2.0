@@ -1,4 +1,5 @@
 /* Shared menu interactions and branded page loading. */
+.sc-loader.is-navigating{inset:0 0 auto;height:3px;padding:0;background:linear-gradient(90deg,#ad1d30,#d4a017,#ad1d30);background-size:200% 100%;pointer-events:none;animation:sc-skeleton-shimmer 1s linear infinite}.sc-loader.is-navigating .sc-loader-content{display:none}
 .portal-nav-item,.portal-dropdown a,.sidebar-link,.portal-login{transition:background-color .25s ease,color .25s ease,box-shadow .25s ease,transform .25s ease}
 .portal-nav-item:before{content:"";position:absolute;inset:8px 5px;border-radius:12px;background:linear-gradient(115deg,transparent,#ffda6524,transparent);opacity:0;transform:scale(.9);transition:opacity .25s ease,transform .3s ease;pointer-events:none}
 .portal-nav-item:is(:hover,:focus-visible):before{opacity:1;transform:scale(1)}

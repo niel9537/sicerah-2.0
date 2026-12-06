@@ -58,17 +58,21 @@ class DashboardController extends Controller
 
         // Progress pengisian: berapa sub kegiatan yg sudah punya realisasi TW berjalan
         $totalSub    = SubKegiatan::count();
+        $quarterTotals = RealisasiTriwulanan::where('tahun', $tahun)
+            ->selectRaw('triwulan, COUNT(*) as filled_count, SUM(realisasi_anggaran) as total_budget')
+            ->groupBy('triwulan')->get()->keyBy('triwulan');
         $sudahIsiTw  = [];
         foreach ([1, 2, 3, 4] as $tw) {
-            $sudahIsiTw[$tw] = RealisasiTriwulanan::forPeriode($tahun, $tw)->count();
+            $sudahIsiTw[$tw] = (int) ($quarterTotals->get($tw)?->filled_count ?? 0);
         }
 
         // Grafik: total anggaran vs realisasi per triwulan (dalam juta)
         $chart = ['labels' => ['TW I', 'TW II', 'TW III', 'TW IV'], 'target' => [], 'realisasi' => []];
-        $totalTarget = TargetTahunan::where('tahun', $tahun)->get()->sum(fn ($t) => $t->paguEfektif());
+        $totalTarget = (float) TargetTahunan::where('tahun', $tahun)
+            ->selectRaw('SUM(CASE WHEN pagu_perubahan > 0 THEN pagu_perubahan ELSE COALESCE(pagu_renja, 0) END) as total')->value('total');
         foreach ([1, 2, 3, 4] as $tw) {
             $chart['target'][]    = round($totalTarget / 1_000_000, 0);
-            $chart['realisasi'][] = round(RealisasiTriwulanan::forPeriode($tahun, $tw)->sum('realisasi_anggaran') / 1_000_000, 0);
+            $chart['realisasi'][] = round((float) ($quarterTotals->get($tw)?->total_budget ?? 0) / 1_000_000, 0);
         }
         $rkpd = in_array($request->user()?->role, ['super_admin', 'admin_bappeda', 'verifikator', 'pimpinan'], true)
             ? ($planning ?? app(PlanningRegister::class))->district($tahun) : null;

@@ -25,8 +25,8 @@ class RenjaDocumentController extends Controller
         }
         $operator = $request->user()->isOperator();
         return view('renja.index', [
-            'documents' => RenjaDocument::with('opd')->when($operator, fn ($q) => $q->where('opd_id', $request->user()->opd_id))->latest()->paginate(20),
-            'opds' => Opd::when($operator, fn ($q) => $q->where('id', $request->user()->opd_id))->orderBy('nama')->get(),
+            'documents' => RenjaDocument::select(['id', 'opd_id', 'year', 'title', 'status', 'updated_at'])->with('opd:id,nama')->when($operator, fn ($q) => $q->where('opd_id', $request->user()->opd_id))->latest()->paginate(20),
+            'opds' => app(\App\Services\OpdDirectory::class)->options($request->user()),
         ]);
     }
 

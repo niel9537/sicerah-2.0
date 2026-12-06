@@ -74,7 +74,7 @@ class RealisasiKinerjaController extends Controller
             'terakhir_diperbarui' => $rekap->pluck('updated_at')->filter()->sort()->last(),
         ];
 
-        $opdList     = Opd::orderBy('nama')->get();
+        $opdList     = app(\App\Services\OpdDirectory::class)->options();
         $programList = Program::orderBy('nama')->get();
 
         return view('realisasi.index', compact('rekap', 'summary', 'tahun', 'triwulan', 'opdId', 'programId', 'opdList', 'programList'));

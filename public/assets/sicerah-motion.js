@@ -6,13 +6,13 @@
     const hide = () => {
         window.clearTimeout(hideTimer);
         window.clearTimeout(safetyTimer);
-        loader.classList.remove('is-visible');
+        loader.classList.remove('is-visible', 'is-navigating');
         loader.setAttribute('aria-hidden', 'true');
     };
     const show = () => {
         window.clearTimeout(hideTimer);
         window.clearTimeout(safetyTimer);
-        loader.classList.add('is-visible');
+        loader.classList.add('is-visible', 'is-navigating');
         loader.setAttribute('aria-hidden', 'false');
         // Recover if navigation is cancelled or the destination is a download.
         safetyTimer = window.setTimeout(hide, 8000);

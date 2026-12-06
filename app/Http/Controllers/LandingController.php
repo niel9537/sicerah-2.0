@@ -46,8 +46,9 @@ class LandingController extends Controller
             ->sort()
             ->last();
 
-        $carouselPublications = Publication::forCarousel()->get();
-        $latestNews = Publication::published()->where('kategori', 'Berita')
+        $publicationColumns = ['id', 'judul', 'kategori', 'ringkasan', 'cover_path', 'published_at'];
+        $carouselPublications = Publication::select($publicationColumns)->forCarousel()->get();
+        $latestNews = Publication::select($publicationColumns)->published()->where('kategori', 'Berita')
             ->orderByDesc('published_at')->orderByDesc('id')->first();
 
         return view('landing', compact(

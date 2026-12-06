@@ -139,7 +139,7 @@
 
 
     @if($adaDataGrafik)
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="{{ asset('assets/vendor/chart.umd.min.js') }}"></script>
     <script>
         if (typeof Chart !== 'undefined') Chart.defaults.font.family = "'Plus Jakarta Sans', sans-serif";
         (function () {

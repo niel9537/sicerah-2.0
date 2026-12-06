@@ -10,7 +10,7 @@ class PublicationAdminController extends Controller
 {
     public function index()
     {
-        $publications = Publication::orderByDesc('created_at')->orderByDesc('id')->paginate(15);
+        $publications = Publication::select(['id', 'judul', 'kategori', 'is_published', 'published_at', 'created_at'])->orderByDesc('created_at')->orderByDesc('id')->paginate(15);
         return view('publications.admin.index', compact('publications'));
     }
 

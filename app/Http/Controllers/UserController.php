@@ -30,7 +30,7 @@ class UserController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        $opdList = Opd::orderBy('nama')->get();
+        $opdList = app(\App\Services\OpdDirectory::class)->options();
 
         return view('master.user.index', compact('items', 'q', 'role', 'opdList'));
     }

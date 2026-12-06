@@ -35,7 +35,7 @@ class ProgramController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        $opdList    = Opd::orderBy('nama')->get();
+        $opdList    = app(\App\Services\OpdDirectory::class)->options();
         $urusanList = Urusan::orderBy('nama')->get();
         $sasaranList= SasaranPd::orderBy('nama')->get();
 

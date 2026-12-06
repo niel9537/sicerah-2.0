@@ -12,8 +12,8 @@ class CitizenProposalAdminController extends Controller
     public function index()
     {
         return view('citizen.admin', [
-            'proposals' => CitizenProposal::latest()->paginate(20),
-            'comments' => CitizenProposalComment::with('proposal')->latest()->limit(50)->get(),
+            'proposals' => CitizenProposal::select(['id', 'title', 'category', 'description', 'latitude', 'longitude', 'name', 'village', 'district', 'status', 'created_at'])->latest()->paginate(20),
+            'comments' => CitizenProposalComment::with('proposal:id,title')->latest()->limit(50)->get(),
         ]);
     }
 

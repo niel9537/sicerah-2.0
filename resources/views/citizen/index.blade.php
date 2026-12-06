@@ -50,7 +50,7 @@
                         </div>
                     </details>
                     <div class="citizen-card-photo">
-                        @if($proposal->evidence_photo)<img src="{{ route('citizen.photo', $proposal) }}" alt="Foto bukti usulan {{ $proposal->title }}" loading="lazy">@else<span aria-hidden="true">Foto bukti<br>belum ada</span>@endif
+                        @if($proposal->has_evidence_photo)<img src="{{ route('citizen.photo', $proposal) }}" alt="Foto bukti usulan {{ $proposal->title }}" loading="lazy">@else<span aria-hidden="true">Foto bukti<br>belum ada</span>@endif
                     </div>
                 </article>
             @empty <p class="citizen-empty">Belum ada usulan. Jadilah yang pertama mengajukan usulan.</p>
