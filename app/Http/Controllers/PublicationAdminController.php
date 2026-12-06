@@ -55,6 +55,8 @@ class PublicationAdminController extends Controller
             'ringkasan' => ['required', 'string', 'max:600'],
             'konten' => ['required', 'string', 'max:100000'],
             'cover' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120', 'dimensions:max_width=8000,max_height=8000'],
+            'gallery' => ['nullable', 'array', 'max:3'],
+            'gallery.*' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120', 'dimensions:max_width=8000,max_height=8000'],
             'is_published' => ['required', 'boolean'],
             'published_at' => ['nullable', 'required_if:is_published,1', 'date'],
         ]);
@@ -63,6 +65,16 @@ class PublicationAdminController extends Controller
             $path = $request->file('cover')->store('publications', 'public');
             abort_unless($path, 500, 'Gambar gagal disimpan. Silakan coba lagi.');
             $data['cover_path'] = $path;
+        }
+        $gallery = [];
+        foreach ($request->file('gallery', []) as $photo) {
+            $path = $photo->store('publications/gallery', 'public');
+            abort_unless($path, 500, 'Foto pendukung gagal disimpan. Silakan coba lagi.');
+            $gallery[] = ['path' => $path, 'alt' => 'Foto pendukung berita.'];
+        }
+        unset($data['gallery']);
+        if ($gallery) {
+            $data['gallery'] = $gallery;
         }
         return $data;
     }

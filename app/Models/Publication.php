@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Storage;
 
 class Publication extends Model
 {
-    protected $fillable = ['judul', 'kategori', 'ringkasan', 'konten', 'cover_path', 'is_published', 'published_at'];
+    protected $fillable = ['judul', 'kategori', 'ringkasan', 'konten', 'cover_path', 'gallery', 'is_published', 'published_at'];
     protected $casts = [
         'is_published' => 'boolean',
         'published_at' => 'datetime',
