@@ -1,0 +1,38 @@
+<?php
+
+return [
+    'template' => 'desk-renja-2027-v1',
+    'source' => 'HASIL_VERIFIKASI.xlsx / KERTAS KERJA DESK',
+    'paper' => ['width_mm' => 215.9, 'height_mm' => 330.2, 'left_mm' => 30, 'top_mm' => 25, 'right_mm' => 25, 'bottom_mm' => 25],
+    'font' => 'Bookman Old Style',
+    'font_size' => 12,
+    'font_directory' => storage_path('app/private/document-fonts'),
+    'chapters' => [
+        'I' => 'PENDAHULUAN',
+        'II' => 'HASIL EVALUASI RENJA PERANGKAT DAERAH TAHUN LALU',
+        'III' => 'TUJUAN DAN SASARAN PERANGKAT DAERAH',
+        'IV' => 'RENCANA KERJA DAN PENDANAAN PERANGKAT DAERAH',
+        'V' => 'KINERJA PENYELENGGARAAN BIDANG URUSAN',
+        'VI' => 'PENUTUP',
+    ],
+    'sections' => [
+        '1.1' => ['I', 'Latar Belakang', 'Definisi, amanat penyusunan, Renstra 2025–2029, evaluasi 2025 dan 2026, serta hubungan antardokumen.'],
+        '1.2' => ['I', 'Dasar Hukum', 'Peraturan relevan sesuai kaidah produk hukum; periksa kembali daftar sebelum penetapan.'],
+        '1.3' => ['I', 'Maksud dan Tujuan', 'Pedoman operasional, penjabaran RKPD, konsistensi Renstra–Renja, serta pelaksanaan terukur.'],
+        '1.4' => ['I', 'Sistematika Penulisan', 'Uraian ringkas isi setiap bab.'],
+        '2.1' => ['II', 'Evaluasi Capaian Kinerja', 'Capaian IKU dan IKK 2025; jelaskan faktor pendukung, penghambat, dan tindak lanjut.'],
+        '2.2' => ['II', 'Evaluasi Standar Pelayanan Minimal', 'Capaian SPM 2023–2025 untuk Pendidikan, Kesehatan, PUTR, PKPLH, Sosial, BPBD, dan Satpol PP. OPD lain menjelaskan ketidakberlakuan.'],
+        '2.3' => ['II', 'Permasalahan dan Isu Strategis', 'Hubungkan permasalahan dengan ketidaktercapaian IKU, Renstra, RKPD dan kondisi aktual.'],
+        '2.4' => ['II', 'Telaah Pokok-Pokok Pikiran DPRD', 'Pokok pikiran yang terakomodasi dalam Renja beserta program dan tindak lanjutnya.'],
+        '2.5' => ['II', 'Inovasi Bidang Urusan', 'Inovasi sampai 2026 dan rencana inovasi 2027; pelayanan dasar wajib memuat rencana inovasi sesuai catatan desk.'],
+        '3.1' => ['III', 'Tujuan dan Sasaran', 'Tujuan, sasaran, dan indikator konsisten dengan Renstra 2025–2029; target mempertimbangkan evaluasi.'],
+        '3.2' => ['III', 'Arah Kebijakan', 'Tema dan prioritas Kabupaten 2027 serta penyelarasan Renstra, RKP, RKPD dan kebijakan terkait.'],
+        '4.1' => ['IV', 'Rencana Program, Kegiatan, dan Subkegiatan', 'Rencana 2027 sesuai SIPD RI, lokasi, sasaran, indikator, pendanaan dan prakiraan maju.'],
+        '4.2' => ['IV', 'Pendanaan Prioritas dan Tematik', 'Dukungan SPM, prioritas provinsi, nasional, daerah, serta tematik bidang urusan.'],
+        '5.1' => ['V', 'Indikator Kinerja Utama', 'Target IKU 2027 berdasarkan Renstra dan evaluasi 2025; tinjau target yang telah terlampaui.'],
+        '5.2' => ['V', 'Indikator Kinerja Kunci', 'Target IKK 2027 berdasarkan Renstra dan evaluasi 2025; analisis faktor pendukung dan penghambat.'],
+        '6.1' => ['VI', 'Catatan Penting', 'Bagian pelengkap mengikuti contoh Renja Bappelitbangda.'],
+        '6.2' => ['VI', 'Kaidah Pelaksanaan', 'Konsistensi pelaksanaan, penganggaran, pengendalian dan evaluasi.'],
+        '6.3' => ['VI', 'Rencana Tindak Lanjut', 'Penanggung jawab, jadwal pemantauan dan tindak lanjut evaluasi.'],
+    ],
+];

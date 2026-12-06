@@ -12,6 +12,20 @@ Pemeriksaan dilakukan pada 5 Desember 2026 di MariaDB lokal `sicerah_recovered` 
 
 ## Hasil impor dan rekonsiliasi
 
+### Editor Renja OPD
+
+Menu **Dokumen Perencanaan → Editor Renja OPD** tersedia untuk super admin, admin Bappeda, dan operator OPD. Operator hanya dapat membuat, membaca, menyunting dan mengekspor dokumen OPD sendiri. Dokumen menyimpan snapshot sumber saat dibuat; penyimpanan memakai nomor revisi untuk menolak tab yang tertinggal. Draf dapat dimulai dari data OPD atau tabel kosong.
+
+Template mengikuti `HASIL_VERIFIKASI.xlsx`, sheet `KERTAS KERJA DESK`, dengan format F4 21,59 × 33,02 cm, margin kiri 3 cm dan sisi lain 2,5 cm, Bookman Old Style 12 pt. Bab VI mengikuti contoh Renja Bappelitbangda. Ketentuan dan checksum workbook tersimpan di `resources/data/renja-verification.json`. Daftar hukum berasal dari workbook dan perlu ditelaah sebelum penetapan, bukan hasil pemeriksaan kemutakhiran regulasi oleh aplikasi. Template utamanya untuk 2027; tahun lain membutuhkan penelaahan periode dan ketentuan.
+
+Indikator aktif, target, realisasi, tujuan dan sasaran ditarik khusus OPD terpilih. Capaian hanya dihitung untuk angka tunggal, periode final tahunan/TW IV, serta arah positif/negatif yang sudah diketahui. Rentang, metode belum jelas, dan data belum tersedia tidak diubah menjadi angka nol. Struktur program/kegiatan dan pagu indikatif bersumber dari register Renstra, bukan angka Renja 2027 yang telah disahkan; lokasi, kelompok sasaran, prioritas, SPM dan konfirmasi SIPD tetap diisi/ditelaah OPD. Tidak ada data inti indikator atau register yang diubah oleh pembuatan draf.
+
+Ekspor Word berupa OOXML DOCX asli dengan paragraf dan tabel yang dapat disunting. Ekspor PDF memisahkan render tabel landscape menjadi bagian pendek lalu menggabungkannya agar tidak melampaui batas memori 128 MB pada contoh Bappelitbangda. Tabel mengulang header dan dokumen memiliki nomor halaman. Pengujian mencakup akses lintas OPD, penyimpanan, konflik revisi, escaping, struktur DOCX, orientasi PDF, serta uji browser sunting narasi dan baris tabel. Render visual DOCX melalui mesin Word/LibreOffice belum tersedia pada lingkungan ini; struktur XML diperiksa, sementara PDF dirender untuk pemeriksaan visual.
+
+Untuk hosting tanpa terminal, unggah kode, aset dan dependensi `vendor/setasign` beserta autoloader Composer yang diperbarui, lalu impor `database/sql/install-renja-editor.sql` melalui phpMyAdmin pada database aplikasi. SQL hanya menambah tabel editor dan mencatat migrasi; telah diuji dijalankan ulang tanpa menggandakan catatan migrasi. Tidak perlu mengimpor ulang seluruh database. Hosting dengan Composer dapat menjalankan `composer install --no-dev --optimize-autoloader` dan `php artisan migrate --force`.
+
+Untuk PDF dengan Bookman, pasang berkas font normal `BOOKOS.TTF` dan tebal `BOOKOSB.TTF` yang berlisensi pada `storage/app/private/document-fonts/`. Font dipasang lokal untuk QA, tidak dibundel ke Git. Pastikan `storage/fonts` dapat ditulis untuk cache Dompdf. Tanpa kedua font tersebut, editor menampilkan pemberitahuan dan PDF menggunakan font pengganti; DOCX tetap meminta Bookman Old Style pada komputer pembaca.
+
 | Dokumen | Sheet | Baris arsip | Nilai indikator | Nilai keuangan |
 | --- | --- | ---: | ---: | ---: |
 | RPJMDRENSTRA.xlsx | Page1 | 592 | 1.995 | 1.200 |

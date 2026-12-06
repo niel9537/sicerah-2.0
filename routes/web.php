@@ -67,6 +67,14 @@ Route::middleware(['auth', 'role:super_admin,admin_bappeda'])->prefix('dashboard
     Route::patch('/pojok-warga/usulan/{proposal}', [\App\Http\Controllers\CitizenProposalAdminController::class, 'proposal'])->name('citizen.proposal');
     Route::patch('/pojok-warga/komentar/{comment}', [\App\Http\Controllers\CitizenProposalAdminController::class, 'comment'])->name('citizen.comment');
 });
+Route::middleware(['auth', 'role:super_admin,admin_bappeda,operator_opd'])->prefix('dashboard/cms/renja')->name('cms.renja.')->group(function () {
+    Route::get('/', [\App\Http\Controllers\RenjaDocumentController::class, 'index'])->name('index');
+    Route::post('/', [\App\Http\Controllers\RenjaDocumentController::class, 'store'])->name('store');
+    Route::get('/{document}/edit', [\App\Http\Controllers\RenjaDocumentController::class, 'edit'])->name('edit');
+    Route::put('/{document}', [\App\Http\Controllers\RenjaDocumentController::class, 'update'])->name('update');
+    Route::get('/{document}/preview', [\App\Http\Controllers\RenjaDocumentController::class, 'preview'])->name('preview');
+    Route::get('/{document}/export/{format}', [\App\Http\Controllers\RenjaDocumentController::class, 'export'])->whereIn('format', ['docx', 'pdf'])->name('export');
+});
 Route::middleware(['auth', 'role:super_admin'])->prefix('dashboard/cms')->name('cms.')->group(function () {
     Route::get('/beranda-perencanaan', [\App\Http\Controllers\PlanningPublicContentController::class, 'edit'])->name('planning.edit');
     Route::put('/beranda-perencanaan', [\App\Http\Controllers\PlanningPublicContentController::class, 'update'])->name('planning.update');
