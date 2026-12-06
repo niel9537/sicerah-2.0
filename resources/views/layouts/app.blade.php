@@ -28,6 +28,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link rel="stylesheet" href="{{ asset('assets/admin-theme.css') }}?v={{ filemtime(public_path('assets/admin-theme.css')) }}">
     <link rel="stylesheet" href="{{ asset('assets/sicerah-motion.css') }}?v={{ filemtime(public_path('assets/sicerah-motion.css')) }}">
+    <link rel="stylesheet" href="{{ asset('assets/cms-typography.css') }}?v={{ filemtime(public_path('assets/cms-typography.css')) }}">
 </head>
 <body class="antialiased bg-white text-slate-800 font-sans selection:bg-amber-500 selection:text-slate-950">
     @include('layouts.partials.page-loader')

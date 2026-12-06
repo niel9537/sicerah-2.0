@@ -15,6 +15,8 @@ Route::middleware(['auth', 'role:super_admin,admin_bappeda'])->prefix('dashboard
     Route::post('/tema/{theme}/nilai', [WebgisAdminController::class, 'value'])->whereNumber('theme')->name('value');
     Route::delete('/tema/{theme}/nilai/{value}', [WebgisAdminController::class, 'deleteValue'])->whereNumber(['theme','value'])->name('deleteValue');
     Route::post('/tema/{theme}/csv', [WebgisAdminController::class, 'csv'])->whereNumber('theme')->name('csv');
+    Route::get('/tema/{theme}/lembar-desa', [WebgisAdminController::class, 'worksheet'])->whereNumber('theme')->name('worksheet');
+    Route::post('/tema/{theme}/lembar-desa', [WebgisAdminController::class, 'saveWorksheet'])->whereNumber('theme')->name('worksheet.save');
 });
 
 Route::middleware(['auth','role:super_admin,admin_bappeda'])->prefix('dashboard/webgis/pendidikan')->name('webgis.education.')->controller(\App\Http\Controllers\WebgisEducationController::class)->group(function () {

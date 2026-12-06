@@ -5,6 +5,7 @@
 
 @section('content')
 @include('webgis._style')
+<link rel="stylesheet" href="{{ asset('assets/webgis/layout.css') }}?v={{ filemtime(public_path('assets/webgis/layout.css')) }}">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
 {{-- Hero Banner WebGIS Selaras dengan Beranda & JDIH --}}

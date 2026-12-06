@@ -7,11 +7,32 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 class WebgisAdminController extends Controller {
-    public function index() { return view('webgis.admin.index',['themes'=>WebgisTheme::orderBy('name')->get(),'theme'=>new WebgisTheme]); }
+    public function index() { return view('webgis.admin.index',['themes'=>WebgisTheme::select(['id','name','unit','is_public'])->orderBy('name')->get(),'theme'=>new WebgisTheme]); }
     public function edit(WebgisTheme $theme) {
         return view('webgis.admin.edit',['theme'=>$theme,'desa'=>DB::table('webgis_desa')->orderBy('nama_desa')->get(),'values'=>DB::table('webgis_values')->where('theme_id',$theme->id)->orderByDesc('year')->orderBy('kode_desa')->paginate(30)]);
     }
     public function store(Request $r) { $t=WebgisTheme::create($this->validated($r)); return redirect()->route('webgis.admin.edit',$t)->with('success','Tema dibuat sebagai draf atau publik sesuai pilihan Anda.'); }
+    public function worksheet(Request $r, WebgisTheme $theme) {
+        $input=$r->validate(['year'=>'nullable|integer|between:1900,2200']);
+        $year=(int)($input['year']??now()->year);
+        $codes=array_column(array_column($theme->geojson['features'],'properties'),'kode_desa');
+        $villages=DB::table('webgis_desa')->whereIn('kode_desa',$codes)->orderBy('nama_kecamatan')->orderBy('nama_desa')->get();
+        $values=DB::table('webgis_values')->where('theme_id',$theme->id)->where('year',$year)->get()->keyBy('kode_desa');
+        return view('webgis.admin.worksheet',compact('theme','year','villages','values'));
+    }
+    public function saveWorksheet(Request $r, WebgisTheme $theme) {
+        $input=$r->validate(['year'=>'required|integer|between:1900,2200','rows'=>'required|array|max:2000','rows.*.kode_desa'=>'required|string','rows.*.value'=>'nullable|numeric|between:-9999999999999,9999999999999']);
+        $rows=[];$seen=[];
+        $notes=DB::table('webgis_values')->where('theme_id',$theme->id)->where('year',$input['year'])->pluck('note','kode_desa');
+        foreach($input['rows'] as $row) {
+            if($row['value']===null) continue; // Blank never deletes an existing observation.
+            if(isset($seen[$row['kode_desa']])) $this->fail('rows','Desa duplikat.');
+            $seen[$row['kode_desa']]=true;
+            $rows[]=$this->validateValue($row+['year'=>$input['year'],'note'=>$notes->get($row['kode_desa'])],$theme);
+        }
+        DB::transaction(function()use($rows,$theme){foreach($rows as $row)$this->saveValue($row,$theme);});
+        return back()->with('success',count($rows).' nilai desa disimpan. Kolom kosong tidak menghapus data lama.');
+    }
     public function update(Request $r, WebgisTheme $theme) { $theme->update($this->validated($r,$theme)); return back()->with('success','Tema disimpan.'); }
     public function destroy(WebgisTheme $theme) { $theme->delete(); return redirect()->route('webgis.admin.index')->with('success','Tema dan nilai terkait dihapus.'); }
     private function fail(string $key,string $message): never { throw ValidationException::withMessages([$key=>$message]); }

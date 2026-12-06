@@ -3,6 +3,7 @@
 @section('content')
 @include('webgis._style')
 <div class="wg"><a href="{{ route('webgis.admin.index') }}">← Daftar tema</a><h1>{{ $theme->name }}</h1>
+<div class="cms-actions"><a class="cms-action cms-action-primary" href="{{ route('webgis.admin.worksheet',$theme) }}">Isi data seluruh desa</a><a class="cms-action" href="{{ route('webgis.dashboard') }}" target="_blank" rel="noopener">Pratinjau peta</a></div>
 <div class="wg-card"><h2>Pengaturan tema</h2><form method="POST" action="{{ route('webgis.admin.update',$theme) }}" enctype="multipart/form-data">@csrf @method('PUT') @include('webgis.admin._form')</form></div>
 <div class="wg-card"><h2>Tambah / perbarui nilai</h2><p>Pilih kode desa dan tahun yang sama untuk mengganti nilai sebelumnya. Nilai kosong bukan nol.</p>
 <form method="POST" action="{{ route('webgis.admin.value',$theme) }}">@csrf

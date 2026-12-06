@@ -1,0 +1,12 @@
+/* UI scale only. Renja document canvas retains its prescribed print typography. */
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-size:14px;line-height:1.6}
+.admin-sidebar .sidebar-link{font-size:13px!important;line-height:1.5!important}
+.sicerah-admin-navbar h1{font-size:20px!important;line-height:1.35!important}
+main h1:not(.renja-sheet h1){font-size:24px!important;line-height:1.35!important;font-weight:750!important}
+main h2:not(.renja-sheet h2){font-size:18px!important;line-height:1.4!important;font-weight:700!important}
+main h3:not(.renja-sheet h3){font-size:16px!important;line-height:1.45!important}
+main label:not(.renja-sheet label),main th:not(.renja-sheet th){font-size:13px!important;line-height:1.5!important}
+main input:not(.renja-sheet input):not([type=checkbox]):not([type=radio]),main select:not(.renja-sheet select),main textarea:not(.renja-sheet textarea){font-family:inherit;font-size:14px!important;line-height:1.5!important}
+main button:not(.renja-sheet button),main .btn-primary,main .btn-secondary{font-size:13px!important;line-height:1.5!important}
+main td:not(.renja-sheet td){font-size:13px;line-height:1.6}
+@media(max-width:640px){main h1:not(.renja-sheet h1){font-size:21px!important}.sicerah-admin-navbar h1{font-size:17px!important}}

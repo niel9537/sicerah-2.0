@@ -111,7 +111,9 @@ function renderFacilities(){
  facilityLayer.eachLayer(l=>{if(l.feature.properties.category==='unclassified')return;const button=document.createElement('button');button.type='button';button.textContent=facilityLabels[l.feature.properties.category]+' - '+l.feature.properties.name;button.style.borderLeftColor=facilityColors[l.feature.properties.category];button.addEventListener('click',()=>{const bounds=l.getBounds?.();if(bounds)map.fitBounds(bounds,{maxZoom:18,padding:[30,30]});else map.setView(l.getLatLng(),18);l.openPopup();});$('facility-list').append(button);});
  Object.keys(facilityColors).forEach(c=>$('count-'+c).textContent=facilityData.features.filter(f=>f.properties.category===c).length);
  $('facility-fit').disabled=!features.length;
- $('facility-status').textContent=features.length?`${features.length} objek bangunan dan fasilitas ditampilkan. Diperbarui: ${facilityData.updated_at}.`:'Belum ada fasilitas pada kategori yang dipilih atau data sumber belum tersedia.';
+ const updated=new Date(facilityData.updated_at);
+ const updatedLabel=Number.isNaN(updated.getTime())?'tanggal belum tersedia':new Intl.DateTimeFormat('id-ID',{dateStyle:'medium',timeZone:'Asia/Jakarta'}).format(updated);
+ $('facility-status').textContent=features.length?`${features.length.toLocaleString('id-ID')} objek ditampilkan · Diperbarui ${updatedLabel}`:'Belum ada fasilitas pada kategori yang dipilih atau data sumber belum tersedia.';
 }
 async function loadFacilities(){
  if(facilityBusy)return;facilityBusy=true;$('facility-retry').hidden=true;$('facility-status').textContent='Memuat fasilitas publik...';
