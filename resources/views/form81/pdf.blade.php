@@ -102,8 +102,8 @@
                 <p>Nias Barat, {{ now()->translatedFormat('d F Y') }}</p>
                 <p style="margin-top:2px">Kepala SKPD</p>
                 <br><br><br>
-                <p><strong>(_______________________)</strong></p>
-                <p>NIP.</p>
+                <p><strong>{{ isset($document) ? ($document->content['signer'] ?? '_______________________') : '_______________________' }}</strong></p>
+                <p>NIP. {{ isset($document) ? ($document->content['nip'] ?? '') : '' }}</p>
             </td>
         </tr>
     </table>

@@ -37,6 +37,9 @@ Route::middleware(['auth','role:super_admin,admin_bappeda,operator_opd'])->prefi
     Route::get('/{document}','show')->name('show');
     Route::post('/{document}/kirim','submit')->name('submit');
     Route::get('/{document}/pdf','pdf')->name('pdf');
+    Route::get('/{document}/lembar-kerja','worksheet')->name('worksheet');
+    Route::put('/{document}/lembar-kerja','saveWorksheet')->name('worksheet.save');
+    Route::get('/{document}/export/{format}','export')->whereIn('format',['xlsx','pdf','docx'])->name('export');
 });
 Route::get('/beranda/publikasi-eksternal', [LandingController::class, 'externalPublications'])->name('landing.external-publications');
 Route::get('/spasial/pojok-warga', [\App\Http\Controllers\CitizenProposalController::class, 'index'])->name('citizen.index');

@@ -8,6 +8,19 @@ use ZipArchive;
 /** Native WordprocessingML: editable paragraphs and tables, not HTML renamed as Word. */
 class RenjaWordExporter
 {
+    public function exportEvaluation(RenjaDocument $document,array $table):string
+    {
+        $copy=clone $document;$sections=[];foreach(config('renja.sections') as $key=>$_)$sections[$key]=['text'=>'','tables'=>[]];
+        $copy->content=['sections'=>$sections];
+        $path=$this->export($copy);
+        $zip=new ZipArchive();$zip->open($path);
+        $body=$this->paragraph($document->title,'Title').$this->paragraph($document->opd->nama,'Title').$this->prose($document->content['analysis']??'').$this->table($table);
+        $signature=$this->paragraph('Kepala '.$document->opd->nama."\n\n\n".($document->content['signer']??'')."\nNIP ".($document->content['nip']??''));
+        $signature=str_replace('<w:pPr>','<w:pPr><w:jc w:val="right"/>',$signature);
+        $xml=$zip->getFromName('word/document.xml');
+        $xml=preg_replace('/<w:body>.*<\/w:body>/s','<w:body>'.$body.$signature.$this->section(true).'</w:body>',$xml);
+        $zip->addFromString('word/document.xml',$xml);$zip->close();return $path;
+    }
     private function escape(?string $text): string
     {
         return htmlspecialchars(preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F]/u', '', $text ?? ''), ENT_XML1 | ENT_QUOTES, 'UTF-8');
