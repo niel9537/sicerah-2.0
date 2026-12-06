@@ -68,7 +68,11 @@ Route::get('/publikasi/sinkronisasi-pembangunan', \App\Http\Controllers\Developm
 Route::get('/publikasi/data-pasada', [PasadaController::class, 'index'])->name('pasada.index');
 Route::get('/publikasi/data-pasada/{wilayah}/tabel/{id}', [PasadaController::class, 'table'])
     ->whereIn('wilayah', ['nias-barat', 'sumut'])->whereNumber('id')->name('pasada.table');
-Route::get('/publikasi/data-pilot', [PilotDataController::class, 'index'])->name('pilot.public.index');
+Route::get('/publikasi/data-pilot', [\App\Http\Controllers\PilotCascadeController::class, 'index'])->name('pilot.public.index');
+Route::get('/publikasi/data-pilot/katalog', [PilotDataController::class, 'index'])->name('pilot.public.catalog');
+Route::get('/publikasi/data-pilot/cascade/children', [\App\Http\Controllers\PilotCascadeController::class, 'children'])->name('pilot.cascade.children');
+Route::get('/publikasi/data-pilot/cascade/detail', [\App\Http\Controllers\PilotCascadeController::class, 'detail'])->name('pilot.cascade.detail');
+Route::get('/publikasi/data-pilot/rekaman/{record}', [PilotDataController::class, 'detail'])->name('pilot.public.detail');
 Route::get('/publikasi/data-pilot/unduh/{format}', [PilotDataController::class, 'export'])
     ->whereIn('format', ['csv', 'json'])->name('pilot.public.export');
 Route::get('/publikasi/{publication}', [\App\Http\Controllers\PublicationController::class, 'show'])->name('publik.publikasi.show');

@@ -62,6 +62,12 @@ class PilotDataController extends Controller
         }, 'data-pilot-nias-barat.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
+    public function detail(PilotDataRecord $record)
+    {
+        abort_unless($record->is_public,404);
+        return response()->json($record->load('source')->publicFields());
+    }
+
     private function filters(Request $request): array
     {
         return $request->validate([

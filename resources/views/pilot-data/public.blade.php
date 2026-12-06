@@ -6,6 +6,12 @@
 <section class="portal-page">
     <div class="portal-breadcrumb"><a href="{{ route('landing') }}">Beranda</a><span>/</span><a href="{{ route('publik.publikasi') }}">Publikasi</a><span>/</span>Data Pilot Pembangunan</div>
     <h1>Data Pilot Pembangunan</h1>
+    <p class="pilot-intro">Telusuri tingkat perencanaan, kemudian buka indikator untuk melihat target, realisasi, capaian dan sumbernya. Urutan tingkat ini merupakan navigasi dokumen; hubungan antarrekaman hanya berlaku jika telah dipetakan dalam sumber.</p>
+    <nav class="pilot-cascade" aria-label="Tingkat perencanaan pembangunan">
+    @foreach(['03_RPJMN'=>['◎','RPJMN'],'04_RPJMD_PROVINSI'=>['◈','RPJMD Provinsi'],'05_RPJMD_KABUPATEN'=>['⌂','RPJMD Nias Barat'],'23_SANDINGAN_PRIORITAS'=>['★','Program prioritas'],'16_MASTER_PROGRAM'=>['▦','Program umum'],'17_MASTER_KEGIATAN'=>['↳','Kegiatan'],'18_MASTER_SUBKEGIATAN'=>['↳','Subkegiatan']] as $key=>[$icon,$label])
+    <a class="pilot-stage" href="{{ route('pilot.public.index',['section'=>$key]+array_filter(['year'=>$filters['year']??null,'q'=>$filters['q']??null])) }}" @if(($filters['section']??'')===$key) aria-current="step" @endif><span aria-hidden="true">{{ $icon }}</span><strong>{{ $label }}</strong></a>
+    @endforeach
+    </nav>
 
     @if($records === null)
         <div class="bps-state mt-6"><h2>Katalog belum tersedia</h2></div>
@@ -43,7 +49,7 @@
                     @foreach($records as $record)
                         @php($data = $record->publicFields())
                         <tr>
-                            <td>{{ $data['nama'] }}</td><td>{{ $sections[$data['kategori']] ?? $data['kategori'] }}</td>
+                            <td><button type="button" class="pilot-detail" data-detail-url="{{ route('pilot.public.detail',$record) }}">{{ $data['nama'] }} <span aria-hidden="true">↗</span></button></td><td>{{ $sections[$data['kategori']] ?? $data['kategori'] }}</td>
                             <td>{{ $data['tahun'] ?? '–' }}</td><td>{{ $data['wilayah'] ?? '–' }}</td>
                             <td>{{ $data['satuan'] ?? '–' }}</td><td>{{ $data['target'] ?? '–' }}</td>
                             <td>{{ $data['realisasi'] ?? '–' }}</td><td>{{ $data['capaian'] ?? '–' }}</td>
@@ -57,4 +63,7 @@
         @endif
     @endif
 </section>
+<dialog id="pilot-dialog" class="pilot-dialog"><div class="pilot-dialog-top"><h2>Detail indikator dan capaian</h2><button type="button" id="pilot-close" aria-label="Tutup detail">✕</button></div><div id="pilot-detail-body" aria-live="polite"></div></dialog>
+<link rel="stylesheet" href="{{ asset('assets/pilot-cascade.css') }}?v={{ filemtime(public_path('assets/pilot-cascade.css')) }}">
+<script defer src="{{ asset('assets/pilot-cascade.js') }}?v={{ filemtime(public_path('assets/pilot-cascade.js')) }}"></script>
 @endsection

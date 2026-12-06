@@ -1,0 +1,172 @@
+{
+  "source": "RPJMD KAB NIAS BARAT TAHUN 2025-2029 FINAL (1).pdf",
+  "sha256": "798c9af83d0d9817dd4c3ad71ebbf1096e5bffd5789ab3787cb6f0ae19b6c569",
+  "method": "Exact normalized nomenclature from RPJMD priority table column; unmatched names remain unclassified",
+  "programs": [
+    {
+      "name": "Program Pengelolaan Pendidikan",
+      "match_key": "programpengelolaanpendidikan",
+      "pdf_page": 442
+    },
+    {
+      "name": "Program Pendidik Dan Tenaga Kependidika n",
+      "match_key": "programpendidikdantenagakependidikan",
+      "pdf_page": 442
+    },
+    {
+      "name": "Program Pengembang an Kurikulum",
+      "match_key": "programpengembangankurikulum",
+      "pdf_page": 443
+    },
+    {
+      "name": "Program Pengelolaan Pendidikan",
+      "match_key": "programpengelolaanpendidikan",
+      "pdf_page": 443
+    },
+    {
+      "name": "Program Nomenklatu",
+      "match_key": "programnomenklatu",
+      "pdf_page": 444
+    },
+    {
+      "name": "Program penyediaan dan pengemban gan prasarana pertanian",
+      "match_key": "programpenyediaandanpengembanganprasaranapertanian",
+      "pdf_page": 444
+    },
+    {
+      "name": "Program penyuluhan pertanian",
+      "match_key": "programpenyuluhanpertanian",
+      "pdf_page": 445
+    },
+    {
+      "name": "Program Pengelolaan Perikanan Budidaya",
+      "match_key": "programpengelolaanperikananbudidaya",
+      "pdf_page": 445
+    },
+    {
+      "name": "Program Pengelolaan Perikanan Tangkap",
+      "match_key": "programpengelolaanperikanantangkap",
+      "pdf_page": 445
+    },
+    {
+      "name": "Program peningkata n sarana distribusi perdaganga n",
+      "match_key": "programpeningkatansaranadistribusiperdagangan",
+      "pdf_page": 446
+    },
+    {
+      "name": "Program perencanaa n dan pembangun an industri",
+      "match_key": "programperencanaandanpembangunanindustri",
+      "pdf_page": 446
+    },
+    {
+      "name": "Program pelatihan kerja dan produktivit",
+      "match_key": "programpelatihankerjadanproduktivit",
+      "pdf_page": 446
+    },
+    {
+      "name": "Program pemberdaya an dan perlindunga n koperasi",
+      "match_key": "programpemberdayaandanperlindungankoperasi",
+      "pdf_page": 447
+    },
+    {
+      "name": "Program pemberdaya an usaha menengah, usaha kecil, dan usaha mikro (UMKM)",
+      "match_key": "programpemberdayaanusahamenengahusahakecildanusahamikroumkm",
+      "pdf_page": 447
+    },
+    {
+      "name": "Program pendidikan dan latihan perkoperasi an",
+      "match_key": "programpendidikandanlatihanperkoperasian",
+      "pdf_page": 447
+    },
+    {
+      "name": "Program pelestarian dan pengelolaan cagar budaya",
+      "match_key": "programpelestariandanpengelolaancagarbudaya",
+      "pdf_page": 448
+    },
+    {
+      "name": "Program pemasaran pariwisata",
+      "match_key": "programpemasaranpariwisata",
+      "pdf_page": 448
+    },
+    {
+      "name": "Program pengemban gan kebudayaan",
+      "match_key": "programpengembangankebudayaan",
+      "pdf_page": 448
+    },
+    {
+      "name": "Program pengemban gan kesenian tradisional",
+      "match_key": "programpengembangankeseniantradisional",
+      "pdf_page": 448
+    },
+    {
+      "name": "Program pengemban gan sumber daya pariwisata dan ekonomi kreatif",
+      "match_key": "programpengembangansumberdayapariwisatadanekonomikreatif",
+      "pdf_page": 449
+    },
+    {
+      "name": "Program peningkata n daya tarik destinasi pariwisata",
+      "match_key": "programpeningkatandayatarikdestinasipariwisata",
+      "pdf_page": 449
+    },
+    {
+      "name": "Program Pemenuha n Upaya Kesehatan Peroranga n dan Upaya Kesehatan Masyaraka t",
+      "match_key": "programpemenuhanupayakesehatanperorangandanupayakesehatanmasyarakat",
+      "pdf_page": 455
+    },
+    {
+      "name": "Program Pemenuha n Upaya Kesehatan Peroranga n Dan Upaya Kesehatan Masyaraka t",
+      "match_key": "programpemenuhanupayakesehatanperorangandanupayakesehatanmasyarakat",
+      "pdf_page": 458
+    },
+    {
+      "name": "Program Pembinaa n Keluarga Berencana (KB)",
+      "match_key": "programpembinaankeluargaberencanakb",
+      "pdf_page": 459
+    },
+    {
+      "name": "Program Pemenuha n Upaya Kesehatan Peroranga n Dan Upaya Kesehatan Masyaraka t",
+      "match_key": "programpemenuhanupayakesehatanperorangandanupayakesehatanmasyarakat",
+      "pdf_page": 460
+    },
+    {
+      "name": "Program Nomenklatu",
+      "match_key": "programnomenklatu",
+      "pdf_page": 462
+    },
+    {
+      "name": "Program Penunjang Urusan Pemerintaha n Daerah Kabupaten/ Kota",
+      "match_key": "programpenunjangurusanpemerintahandaerahkabupatenkota",
+      "pdf_page": 462
+    },
+    {
+      "name": "Program Kepegawaia n Daerah 0",
+      "match_key": "programkepegawaiandaerah0",
+      "pdf_page": 463
+    },
+    {
+      "name": "Program Pemerintaha n Dan Kesejahteraa n Rakyat",
+      "match_key": "programpemerintahandankesejahteraanrakyat",
+      "pdf_page": 464
+    },
+    {
+      "name": "Program Pemerintaha n dan - 11.234.139. 600 10.765.000.0 00 10.765.000.0 00 9.365.000.0 00 10.765.000.0 00 Sekda",
+      "match_key": "programpemerintahandan112341396001076500000010765000000936500000010765000000sekda",
+      "pdf_page": 464
+    },
+    {
+      "name": "Program peningkatan ketenterama n dan ketertiban umum",
+      "match_key": "programpeningkatanketenteramandanketertibanumum",
+      "pdf_page": 465
+    },
+    {
+      "name": "Program peningkatan kewaspadaa n nasional dan peningkatan kualitas dan fasilitasi penanganan konflik sosial",
+      "match_key": "programpeningkatankewaspadaannasionaldanpeningkatankualitasdanfasilitasipenanganankonfliksosial",
+      "pdf_page": 465
+    },
+    {
+      "name": "Program Pemerintaha n dan Kesejahteraa n rakyat",
+      "match_key": "programpemerintahandankesejahteraanrakyat",
+      "pdf_page": 466
+    }
+  ]
+}
