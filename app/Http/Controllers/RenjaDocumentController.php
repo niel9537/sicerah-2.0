@@ -15,6 +15,7 @@ class RenjaDocumentController extends Controller
 {
     private function authorizeDocument(Request $request, RenjaDocument $document): void
     {
+        abort_if(($document->provenance['type']??'')==='quarterly',404);
         abort_if($request->user()->isOperator() && (int)$request->user()->opd_id !== (int)$document->opd_id, 403);
     }
 
@@ -25,7 +26,7 @@ class RenjaDocumentController extends Controller
         }
         $operator = $request->user()->isOperator();
         return view('renja.index', [
-            'documents' => RenjaDocument::select(['id', 'opd_id', 'year', 'title', 'status', 'updated_at'])->with('opd:id,nama')->when($operator, fn ($q) => $q->where('opd_id', $request->user()->opd_id))->latest()->paginate(20),
+            'documents' => RenjaDocument::where(fn($q)=>$q->whereNull('provenance->type')->orWhere('provenance->type','!=','quarterly'))->select(['id', 'opd_id', 'year', 'title', 'status', 'updated_at'])->with('opd:id,nama')->when($operator, fn ($q) => $q->where('opd_id', $request->user()->opd_id))->latest()->paginate(20),
             'opds' => app(\App\Services\OpdDirectory::class)->options($request->user()),
         ]);
     }

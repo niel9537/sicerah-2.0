@@ -1,4 +1,4 @@
-<section class="bps-latest max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" aria-labelledby="bps-latest-title"
+<section class="bps-latest publication-source-bps max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" aria-labelledby="bps-latest-title"
     x-data="publicationCarousel" @resize.window.debounce="update()"
     @mouseenter="hovered = true" @mouseleave="hovered = false"
     @focusin="focused = true" @focusout="focused = $el.contains($event.relatedTarget)"

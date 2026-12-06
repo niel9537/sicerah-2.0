@@ -403,3 +403,4 @@ html{scroll-padding-top:240px}
         padding: 0 4px 6px;
     }
 }
+.publication-source-bps{background:linear-gradient(120deg,#edf6ff,#f0fbf5);border:1px solid #cce0ef;border-top:4px solid #176ca4;border-radius:18px;padding:28px!important;margin-top:24px;margin-bottom:24px}.publication-source-bps .bps-latest-heading h2,.publication-source-bps .bps-latest-all{color:#125780}.publication-source-bps .bps-latest-eyebrow{color:#267b49}.publication-source-pasada{background:linear-gradient(120deg,#eef9f7,#f6f9ec);border:1px solid #cce5df;border-top:4px solid #087f76;border-radius:18px;padding:28px!important;margin-top:24px;margin-bottom:24px}.publication-source-pasada .bps-latest-heading h2,.publication-source-pasada .bps-latest-all{color:#076b62}@media(max-width:640px){.publication-source-bps,.publication-source-pasada{padding:18px!important;border-radius:12px}}

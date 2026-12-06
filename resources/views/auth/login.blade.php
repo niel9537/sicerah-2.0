@@ -19,7 +19,7 @@
 
     <x-auth-session-status class="mb-4" :status="session('status')" />
 
-    <form method="POST" action="{{ route('login') }}" class="space-y-4.5">
+    <form method="POST" action="{{ route('login') }}" class="sicerah-login-form">
         @csrf
 
         <div>
@@ -63,4 +63,5 @@
         </a>
         <span>© {{ date('Y') }} Nias Barat</span>
     </div>
+    <style>.sicerah-login-form{display:flex;flex-direction:column;gap:20px}.sicerah-login-form label{font-size:12px;line-height:1.5;letter-spacing:.04em}.sicerah-login-form input[type=email],.sicerah-login-form input[type=password]{display:block;width:100%;height:48px;margin-top:8px;border:1px solid #cbd5e1;border-radius:12px;padding:12px 14px;font-size:14px;box-shadow:none}.sicerah-login-form input:focus{outline:2px solid #d4a017;outline-offset:2px}.sicerah-login-form>button{height:48px;margin-top:0;border-radius:12px;font-size:14px;box-shadow:0 4px 12px #86182716}.sicerah-login-form input[type=checkbox]{border-radius:4px}</style>
 </x-guest-layout>

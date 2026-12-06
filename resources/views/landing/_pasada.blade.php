@@ -1,4 +1,4 @@
-<section id="data-pasada" class="bps-latest max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4" aria-labelledby="pasada-home-title">
+<section id="data-pasada" class="bps-latest publication-source-pasada max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4" aria-labelledby="pasada-home-title">
     <div class="bps-latest-heading">
         <div>
             <h2 id="pasada-home-title">Data dan Publikasi PASADA</h2>

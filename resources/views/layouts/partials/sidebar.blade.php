@@ -37,6 +37,7 @@
             'roles' => ['super_admin', 'admin_bappeda', 'operator_opd'],
             'items' => [
                 ['label' => 'Editor Renja OPD', 'route' => 'cms.renja.index', 'icon' => 'document'],
+                ['label' => 'Evaluasi Triwulanan', 'route' => 'quarterly.index', 'icon' => 'clipboard'],
             ],
         ],
         [
