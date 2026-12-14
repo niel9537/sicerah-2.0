@@ -11,18 +11,18 @@
             'judul' => 'Pimpinan Daerah',
             'sub'   => 'Pemerintah Kabupaten Nias Barat',
             'orang' => [
-                ['nama' => 'Nama Bupati',       'jabatan' => 'Bupati Nias Barat'],
-                ['nama' => 'Nama Wakil Bupati', 'jabatan' => 'Wakil Bupati Nias Barat'],
+                ['nama' => 'Dr. Eliyunus Waruwu, S.Pt., M.Si., M.M.', 'jabatan' => 'Bupati Nias Barat'],
+                ['nama' => 'Sozisokhi Hia, S.H., M.M.',               'jabatan' => 'Wakil Bupati Nias Barat'],
             ],
         ],
         'kaban' => [
             'foto'  => 'images/pimpinan/kaban.png',
             'fallback' => 'images/pimpinan/kaban.png',
             'judul' => 'Pimpinan BAPPELITBANGDA',
-            'sub'   => 'Badan Perencanaan, Penelitian, dan Pengembangan Daerah',
+            'sub'   => 'Badan Perencanaan Pembangunan, Penelitian dan Pengembangan Daerah (Bappelitbangda) Kabupaten Nias Barat',
             'orang' => [
-                ['nama' => 'Nama Kepala Badan',      'jabatan' => 'Kepala Badan'],
-                ['nama' => 'Nama Sekretaris Badan',  'jabatan' => 'Sekretaris Badan'],
+                ['nama' => 'Yupiter Hia, S.T., M.Si', 'jabatan' => 'Kepala Badan'],
+                ['nama' => 'Taroni Gulo, S.KM, MM',   'jabatan' => 'Sekretaris Badan'],
             ],
         ],
     ];
