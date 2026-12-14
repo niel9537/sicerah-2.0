@@ -33,7 +33,7 @@ if (empty($slides)) {
                             <img src="{{ asset('images/pimpinan/bupati.webp') }}" alt="Bupati dan Wakil Bupati Nias Barat" loading="eager" decoding="async" width="1000" height="852">
                         </div>
                         <div class="hero-pimpinan-names">
-                            <div><span>Bupati Nias Barat</span><strong>Dr. Eliyunus Waruwu, S.Pt., M.Si., M.M.</strong></div>
+                            <div><span>Bupati Nias Barat</span><strong>Dr. Eliyunus Waruwu, S.Pt., M.Si.</strong></div>
                             <div><span>Wakil Bupati Nias Barat</span><strong>Sozisokhi Hia, S.H., M.M.</strong></div>
                         </div>
                     </div>
@@ -122,6 +122,11 @@ if (empty($slides)) {
         /* Display the upper 80% of the original transparent portrait. */
         aspect-ratio: 1000 / 681.6;
         overflow: hidden;
+    }
+
+    .hero-pimpinan-box--bappelitbangda .hero-pimpinan-photo {
+        width: 95%;
+        margin-inline: auto;
     }
 
     .hero-pimpinan-box img {

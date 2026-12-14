@@ -11,7 +11,7 @@
             'judul' => 'Pimpinan Daerah',
             'sub'   => 'Pemerintah Kabupaten Nias Barat',
             'orang' => [
-                ['nama' => 'Dr. Eliyunus Waruwu, S.Pt., M.Si., M.M.', 'jabatan' => 'Bupati Nias Barat'],
+                ['nama' => 'Dr. Eliyunus Waruwu, S.Pt., M.Si.', 'jabatan' => 'Bupati Nias Barat'],
                 ['nama' => 'Sozisokhi Hia, S.H., M.M.',               'jabatan' => 'Wakil Bupati Nias Barat'],
             ],
         ],
@@ -80,7 +80,7 @@
             </div>
 
             <div class="relative z-10 mt-3 px-4">
-                <picture>
+                <picture class="pimpinan-photo--bappelitbangda">
                     <img src="{{ asset($p['foto']) }}" alt="Kepala Badan dan Sekretaris BAPPELITBANGDA"
                          class="mx-auto block w-full max-w-[400px] h-auto"
                          loading="lazy" decoding="async" width="900" height="689">
@@ -101,6 +101,7 @@
 
 <style>
     .pimpinan-photo--bupati { display: block; max-width: 560px; margin-inline: auto; aspect-ratio: 1000 / 681.6; overflow: hidden; }
+    .pimpinan-photo--bappelitbangda { display: block; width: 95%; max-width: 380px; margin-inline: auto; }
     /* Tinggi dikunci per breakpoint agar Bupati selalu lebih tinggi dari Kaban */
     @media (min-width: 1024px) {
         .pimpinan-card--utama { min-height: 560px; }
