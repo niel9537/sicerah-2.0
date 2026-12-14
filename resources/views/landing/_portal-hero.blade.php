@@ -23,20 +23,24 @@ if (empty($slides)) {
 <section class="portal-hero-wrap" aria-label="Sorotan SICERAH" aria-roledescription="karusel" x-data="portalCarousel({{ count($slides) }})" @mouseenter="paused = true" @mouseleave="paused = false" @focusin="focused = true" @focusout="focused = $el.contains($event.relatedTarget)" @keydown.arrow-right="slide = (slide + 1) % total" @keydown.arrow-left="slide = (slide + total - 1) % total">
     <div class="portal-hero">
         @foreach($slides as $slide)
-        <article class="portal-slide" x-show="slide === {{ $loop->index }}" x-transition.opacity.duration.500ms @if(!$loop->first) x-cloak @endif>
+        <article class="portal-slide {{ $loop->first ? 'portal-slide--pimpinan' : '' }}" x-show="slide === {{ $loop->index }}" x-transition.opacity.duration.500ms @if(!$loop->first) x-cloak @endif>
             <img class="portal-hero-image" src="{{ $slide['image_url'] }}" alt="{{ $slide['title'] }}" @if($loop->first) fetchpriority="high" @else loading="lazy" @endif>
             <div class="portal-hero-overlay"></div><div class="portal-hero-pattern" aria-hidden="true"></div>
             @if($loop->first)
                 <div class="hero-pimpinan-overlay" aria-label="Pimpinan Kabupaten Nias Barat">
                     <div class="hero-pimpinan-box hero-pimpinan-box--bupati">
-                        <img src="{{ asset('images/pimpinan/bupati.png') }}" alt="Bupati dan Wakil Bupati Nias Barat" loading="eager" decoding="async">
+                        <div class="hero-pimpinan-photo hero-pimpinan-photo--bupati">
+                            <img src="{{ asset('images/pimpinan/bupati.webp') }}" alt="Bupati dan Wakil Bupati Nias Barat" loading="eager" decoding="async" width="1000" height="852">
+                        </div>
                         <div class="hero-pimpinan-names">
                             <div><span>Bupati Nias Barat</span><strong>Dr. Eliyunus Waruwu, S.Pt., M.Si., M.M.</strong></div>
                             <div><span>Wakil Bupati Nias Barat</span><strong>Sozisokhi Hia, S.H., M.M.</strong></div>
                         </div>
                     </div>
                     <div class="hero-pimpinan-box hero-pimpinan-box--bappelitbangda">
-                        <img src="{{ asset('images/pimpinan/kaban.png') }}" alt="Kepala Badan dan Sekretaris Bappelitbangda" loading="eager" decoding="async">
+                        <div class="hero-pimpinan-photo">
+                            <img src="{{ asset('images/pimpinan/kaban.webp') }}" alt="Kepala Badan dan Sekretaris Bappelitbangda" loading="eager" decoding="async" width="900" height="689">
+                        </div>
                         <div class="hero-pimpinan-names">
                             <div><span>Kepala Bappelitbangda</span><strong>Yupiter Hia, S.T., M.Si</strong></div>
                             <div><span>Sekretaris Bappelitbangda</span><strong>Taroni Gulo, S.KM, MM</strong></div>
@@ -93,24 +97,37 @@ if (empty($slides)) {
 <style>
     .hero-pimpinan-overlay {
         position: absolute;
-        inset: 0;
+        right: 3%;
+        bottom: 14%;
+        width: 48%;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: end;
+        gap: 16px;
         z-index: 3;
         pointer-events: none;
     }
 
     .hero-pimpinan-box {
-        position: absolute;
         display: flex;
         flex-direction: column;
+        min-width: 0;
+    }
+
+    .hero-pimpinan-photo {
+        filter: drop-shadow(0 12px 12px rgba(0, 0, 0, .55));
+    }
+
+    .hero-pimpinan-photo--bupati {
+        /* Display the upper 80% of the original transparent portrait. */
+        aspect-ratio: 1000 / 681.6;
+        overflow: hidden;
     }
 
     .hero-pimpinan-box img {
         display: block;
         width: 100%;
-        height: calc(100% - 64px);
-        object-fit: contain;
-        object-position: center bottom;
-        filter: drop-shadow(0 12px 12px rgba(0, 0, 0, .55));
+        height: auto;
     }
 
     .hero-pimpinan-names {
@@ -124,24 +141,59 @@ if (empty($slides)) {
         text-align: center;
         box-shadow: 0 8px 18px rgba(0, 0, 0, .2);
     }
-    .hero-pimpinan-names span { display: block; color: #ffdb75; font-size: clamp(8px, .7vw, 11px); line-height: 1.4; }
-    .hero-pimpinan-names strong { display: block; margin-top: 3px; font-size: clamp(9px, .75vw, 12px); line-height: 1.45; }
+    .hero-pimpinan-names span { display: block; color: #ffdb75; font-size: 11px; line-height: 1.4; }
+    .hero-pimpinan-names strong { display: block; margin-top: 3px; font-size: 12px; line-height: 1.45; overflow-wrap: anywhere; }
 
     .hero-pimpinan-box--bupati {
-        top: 7%;
-        right: 27%;
-        width: 24%;
-        height: 66%;
+        transform: translateY(-40px);
     }
 
-    .hero-pimpinan-box--bappelitbangda {
-        top: 30%;
-        right: 3%;
-        width: 23%;
-        height: 59%;
+    .portal-slide--pimpinan .portal-hero-copy {
+        width: 48%;
+        padding-left: 64px;
+        padding-right: 24px;
     }
 
-    @media (max-width: 767px) {
-        .hero-pimpinan-overlay { display: none; }
+    @media (max-width: 1199px) and (min-width: 1024px) {
+        .hero-pimpinan-names { grid-template-columns: 1fr; }
+        .hero-pimpinan-overlay { bottom: 10%; }
+        .hero-pimpinan-box--bupati { transform: translateY(-24px); }
+        .portal-slide--pimpinan .portal-hero-copy { padding-left: 48px; }
+    }
+
+    @media (max-width: 1023px) {
+        .portal-hero { min-height: 460px; }
+        .portal-hero .portal-slide { position: relative; inset: auto; }
+        .portal-hero .portal-slide--pimpinan {
+            min-height: 0;
+            flex-direction: column;
+            align-items: stretch;
+        }
+        .portal-slide--pimpinan .portal-hero-copy {
+            width: 100%;
+            max-width: none;
+            padding: 40px 48px 32px;
+        }
+        .hero-pimpinan-overlay {
+            position: static;
+            order: 1;
+            width: calc(100% - 96px);
+            max-width: 620px;
+            margin: 0 auto 48px;
+        }
+        .hero-pimpinan-box--bupati { transform: none; }
+        .portal-slide--pimpinan .portal-hero-copy h1,
+        .portal-slide--pimpinan .portal-hero-copy p {
+            display: block;
+            overflow: visible;
+            -webkit-line-clamp: unset;
+        }
+    }
+
+    @media (max-width: 599px) {
+        .portal-slide--pimpinan .portal-hero-copy { padding: 32px 40px; }
+        .hero-pimpinan-overlay { width: calc(100% - 32px); gap: 12px; }
+        .hero-pimpinan-names { grid-template-columns: 1fr; gap: 10px; padding: 10px 8px; }
+        .hero-pimpinan-names strong { font-size: 11px; }
     }
 </style>

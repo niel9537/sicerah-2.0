@@ -1,13 +1,13 @@
 {{-- =========================================================================
    PIMPINAN DAERAH & BAPPELITBANGDA
    Ganti nama/jabatan di array $pimpinan di bawah ini.
-   Foto: public/images/pimpinan/bupati.png & kaban.png (background transparan)
+   Foto: public/images/pimpinan/bupati.webp & kaban.webp (background transparan)
    ========================================================================= --}}
 @php
     $pimpinan = [
         'bupati' => [
-            'foto'  => 'images/pimpinan/bupati.png',
-            'fallback' => 'images/pimpinan/bupati.png',
+            'foto'  => 'images/pimpinan/bupati.webp',
+            'fallback' => 'images/pimpinan/bupati.webp',
             'judul' => 'Pimpinan Daerah',
             'sub'   => 'Pemerintah Kabupaten Nias Barat',
             'orang' => [
@@ -16,8 +16,8 @@
             ],
         ],
         'kaban' => [
-            'foto'  => 'images/pimpinan/kaban.png',
-            'fallback' => 'images/pimpinan/kaban.png',
+            'foto'  => 'images/pimpinan/kaban.webp',
+            'fallback' => 'images/pimpinan/kaban.webp',
             'judul' => 'Pimpinan BAPPELITBANGDA',
             'sub'   => 'Badan Perencanaan Pembangunan, Penelitian dan Pengembangan Daerah (Bappelitbangda) Kabupaten Nias Barat',
             'orang' => [
@@ -50,7 +50,7 @@
             </div>
 
             <div class="relative z-10 mt-2 px-4 sm:px-8">
-                <picture>
+                <picture class="pimpinan-photo--bupati">
                     <img src="{{ asset($p['foto']) }}" alt="Bupati dan Wakil Bupati Nias Barat"
                          class="mx-auto block w-full max-w-[560px] h-auto drop-shadow-[0_18px_24px_rgba(0,0,0,.35)]"
                          loading="eager" decoding="async" width="1000" height="852">
@@ -100,6 +100,7 @@
 </section>
 
 <style>
+    .pimpinan-photo--bupati { display: block; max-width: 560px; margin-inline: auto; aspect-ratio: 1000 / 681.6; overflow: hidden; }
     /* Tinggi dikunci per breakpoint agar Bupati selalu lebih tinggi dari Kaban */
     @media (min-width: 1024px) {
         .pimpinan-card--utama { min-height: 560px; }
