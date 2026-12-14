@@ -30,11 +30,17 @@ if (empty($slides)) {
                 <div class="hero-pimpinan-overlay" aria-label="Pimpinan Kabupaten Nias Barat">
                     <div class="hero-pimpinan-box hero-pimpinan-box--bupati">
                         <img src="{{ asset('images/pimpinan/bupati.png') }}" alt="Bupati dan Wakil Bupati Nias Barat" loading="eager" decoding="async">
-                        <span>Bupati &amp; Wakil Bupati</span>
+                        <div class="hero-pimpinan-names">
+                            <div><span>Bupati Nias Barat</span><strong>Dr. Eliyunus Waruwu, S.Pt., M.Si., M.M.</strong></div>
+                            <div><span>Wakil Bupati Nias Barat</span><strong>Sozisokhi Hia, S.H., M.M.</strong></div>
+                        </div>
                     </div>
                     <div class="hero-pimpinan-box hero-pimpinan-box--bappelitbangda">
                         <img src="{{ asset('images/pimpinan/kaban.png') }}" alt="Kepala Badan dan Sekretaris Bappelitbangda" loading="eager" decoding="async">
-                        <span>Kaban &amp; Sekban</span>
+                        <div class="hero-pimpinan-names">
+                            <div><span>Kepala Bappelitbangda</span><strong>Yupiter Hia, S.T., M.Si</strong></div>
+                            <div><span>Sekretaris Bappelitbangda</span><strong>Taroni Gulo, S.KM, MM</strong></div>
+                        </div>
                     </div>
                 </div>
             @endif
@@ -94,48 +100,45 @@ if (empty($slides)) {
 
     .hero-pimpinan-box {
         position: absolute;
-        overflow: hidden;
-        border: 4px solid;
-        background: rgba(255, 255, 255, .08);
-        box-shadow: 0 12px 24px rgba(0, 0, 0, .22);
+        display: flex;
+        flex-direction: column;
     }
 
     .hero-pimpinan-box img {
         display: block;
         width: 100%;
-        height: 100%;
+        height: calc(100% - 64px);
         object-fit: contain;
         object-position: center bottom;
-        filter: drop-shadow(0 8px 8px rgba(0, 0, 0, .2));
+        filter: drop-shadow(0 12px 12px rgba(0, 0, 0, .55));
     }
 
-    .hero-pimpinan-box span {
-        position: absolute;
-        inset-inline: 0;
-        bottom: 0;
-        padding: 5px 4px;
-        background: rgba(20, 20, 20, .72);
+    .hero-pimpinan-names {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        padding: 8px 4px;
+        border-radius: 12px;
+        background: linear-gradient(180deg, rgba(65, 12, 22, .88), rgba(37, 9, 15, .94));
         color: #fff;
-        font-size: 10px;
-        font-weight: 800;
         text-align: center;
-        letter-spacing: .01em;
+        box-shadow: 0 8px 18px rgba(0, 0, 0, .2);
     }
+    .hero-pimpinan-names span { display: block; color: #ffdb75; font-size: clamp(8px, .7vw, 11px); line-height: 1.4; }
+    .hero-pimpinan-names strong { display: block; margin-top: 3px; font-size: clamp(9px, .75vw, 12px); line-height: 1.45; }
 
     .hero-pimpinan-box--bupati {
         top: 7%;
-        right: 29%;
-        width: 23%;
-        height: 47%;
-        border-color: #fff000;
+        right: 27%;
+        width: 24%;
+        height: 66%;
     }
 
     .hero-pimpinan-box--bappelitbangda {
-        top: 31%;
-        right: 9%;
-        width: 20%;
-        height: 43%;
-        border-color: #16a34a;
+        top: 30%;
+        right: 3%;
+        width: 23%;
+        height: 59%;
     }
 
     @media (max-width: 767px) {

@@ -12,7 +12,6 @@
        1. HERO SECTION (BANNER HORIZONTAL + 4 STATISTIK MENGAMBANG)
        ========================================================================= --}}
     @include('landing._portal-hero')
-    @include('landing._pimpinan')
     @include('landing._sinkronisasi')
     @if($latestNews ?? null)
         <section class="portal-page publication-home" aria-labelledby="berita-terbaru-title">
