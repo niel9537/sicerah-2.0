@@ -195,6 +195,44 @@ if (empty($slides)) {
         }
     }
 
+    @media (min-width: 1024px) {
+        .hero-pimpinan-overlay {
+            inset: 0;
+            width: auto;
+            max-width: none;
+            display: block;
+        }
+        .hero-pimpinan-box { position: absolute; }
+        .hero-pimpinan-box--bupati {
+            left: 4.5%;
+            top: 8%;
+            width: 19%;
+            transform: none;
+        }
+        .hero-pimpinan-box--bappelitbangda {
+            right: 2%;
+            bottom: 13%;
+            width: 23%;
+        }
+        .hero-pimpinan-photo--bupati { aspect-ratio: 1.45; }
+        .hero-pimpinan-box--bappelitbangda .hero-pimpinan-photo {
+            width: 100%;
+            aspect-ratio: 1.45;
+            overflow: hidden;
+        }
+        .hero-pimpinan-names { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+        .hero-pimpinan-names span { font-size: clamp(8px, .7vw, 12px); }
+        .hero-pimpinan-names strong { font-size: clamp(9px, .73vw, 13px); }
+        .portal-slide--pimpinan .portal-hero-copy {
+            margin-left: 25%;
+            width: 48%;
+            max-width: none;
+            padding: 36px 16px;
+        }
+        .portal-slide--pimpinan .portal-hero-copy h1 { font-size: clamp(25px, 2.8vw, 50px); }
+        .portal-slide--pimpinan .portal-hero-copy p { font-size: clamp(12px, 1vw, 18px); }
+    }
+
     @media (max-width: 599px) {
         .portal-slide--pimpinan .portal-hero-copy { padding: 32px 40px; }
         .hero-pimpinan-overlay { width: calc(100% - 32px); gap: 12px; }
