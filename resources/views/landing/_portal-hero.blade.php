@@ -30,7 +30,10 @@ if (empty($slides)) {
                 <div class="hero-pimpinan-overlay" aria-label="Pimpinan Kabupaten Nias Barat">
                     <div class="hero-pimpinan-box hero-pimpinan-box--bupati">
                         <div class="hero-pimpinan-photo hero-pimpinan-photo--bupati">
-                            <img src="{{ asset('images/pimpinan/bupati.webp') }}" alt="Bupati dan Wakil Bupati Nias Barat" loading="eager" decoding="async" width="1000" height="852">
+                            <img src="{{ asset('images/pimpinan/bupati.webp') }}"
+                                 srcset="{{ asset('images/pimpinan/bupati-480.webp') }} 480w, {{ asset('images/pimpinan/bupati.webp') }} 1000w"
+                                 sizes="(min-width: 1024px) 19vw, (min-width: 768px) 310px, 45vw"
+                                 alt="Bupati dan Wakil Bupati Nias Barat" loading="eager" decoding="async" width="1000" height="852">
                         </div>
                         <div class="hero-pimpinan-names">
                             <div><span>Bupati Nias Barat</span><strong>Dr. Eliyunus Waruwu, S.Pt., M.Si.</strong></div>
@@ -39,7 +42,10 @@ if (empty($slides)) {
                     </div>
                     <div class="hero-pimpinan-box hero-pimpinan-box--bappelitbangda">
                         <div class="hero-pimpinan-photo">
-                            <img src="{{ asset('images/pimpinan/kaban-sekban-utuh.webp') }}" alt="Kepala Badan dan Sekretaris Bappelitbangda" loading="eager" decoding="async" width="1501" height="1048">
+                            <img src="{{ asset('images/pimpinan/kaban-sekban-nias-barat.webp') }}"
+                                 srcset="{{ asset('images/pimpinan/kaban-sekban-nias-barat-480.webp') }} 480w, {{ asset('images/pimpinan/kaban-sekban-nias-barat.webp') }} 900w"
+                                 sizes="(min-width: 1024px) 21vw, (min-width: 768px) 270px, 40vw"
+                                 alt="Kepala Badan dan Sekretaris Bappelitbangda" loading="eager" decoding="async" width="900" height="628">
                         </div>
                         <div class="hero-pimpinan-names">
                             <div><span>Kepala Bappelitbangda</span><strong>Yupiter Hia, S.T., M.Si</strong></div>

@@ -1,12 +1,14 @@
 {{-- =========================================================================
    PIMPINAN DAERAH & BAPPELITBANGDA
    Ganti nama/jabatan di array $pimpinan di bawah ini.
-   Foto: public/images/pimpinan/bupati.webp & kaban.webp (background transparan)
+   Foto transparan tersimpan di public/images/pimpinan/.
    ========================================================================= --}}
 @php
     $pimpinan = [
         'bupati' => [
             'foto'  => 'images/pimpinan/bupati.webp',
+            'foto_kecil' => 'images/pimpinan/bupati-480.webp',
+            'lebar_foto' => 1000,
             'fallback' => 'images/pimpinan/bupati.webp',
             'judul' => 'Pimpinan Daerah',
             'sub'   => 'Pemerintah Kabupaten Nias Barat',
@@ -16,8 +18,10 @@
             ],
         ],
         'kaban' => [
-            'foto'  => 'images/pimpinan/kaban-sekban-utuh.webp',
-            'fallback' => 'images/pimpinan/kaban-sekban-utuh.webp',
+            'foto'  => 'images/pimpinan/kaban-sekban-nias-barat.webp',
+            'foto_kecil' => 'images/pimpinan/kaban-sekban-nias-barat-480.webp',
+            'lebar_foto' => 900,
+            'fallback' => 'images/pimpinan/kaban-sekban-nias-barat.webp',
             'judul' => 'Pimpinan BAPPELITBANGDA',
             'sub'   => 'Badan Perencanaan Pembangunan, Penelitian dan Pengembangan Daerah (Bappelitbangda) Kabupaten Nias Barat',
             'orang' => [
@@ -52,6 +56,8 @@
             <div class="relative z-10 mt-2 px-4 sm:px-8">
                 <picture class="pimpinan-photo--bupati">
                     <img src="{{ asset($p['foto']) }}" alt="Bupati dan Wakil Bupati Nias Barat"
+                         srcset="{{ asset($p['foto_kecil']) }} 480w, {{ asset($p['foto']) }} {{ $p['lebar_foto'] }}w"
+                         sizes="(min-width: 1024px) 560px, (min-width: 640px) 80vw, 90vw"
                          class="mx-auto block w-full max-w-[560px] h-auto drop-shadow-[0_18px_24px_rgba(0,0,0,.35)]"
                          loading="eager" decoding="async" width="1000" height="852">
                 </picture>
@@ -82,8 +88,10 @@
             <div class="relative z-10 mt-3 px-4">
                 <picture class="pimpinan-photo--bappelitbangda">
                     <img src="{{ asset($p['foto']) }}" alt="Kepala Badan dan Sekretaris BAPPELITBANGDA"
+                         srcset="{{ asset($p['foto_kecil']) }} 480w, {{ asset($p['foto']) }} {{ $p['lebar_foto'] }}w"
+                         sizes="(min-width: 640px) 380px, 85vw"
                          class="mx-auto block w-full max-w-[400px] h-auto"
-                         loading="lazy" decoding="async" width="1501" height="1048">
+                         loading="lazy" decoding="async" width="900" height="628">
                 </picture>
             </div>
 
