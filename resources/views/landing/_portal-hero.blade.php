@@ -125,7 +125,7 @@ if (empty($slides)) {
     }
 
     .hero-pimpinan-box--bappelitbangda .hero-pimpinan-photo {
-        width: 95%;
+        width: 85.5%;
         margin-inline: auto;
     }
 
@@ -216,7 +216,7 @@ if (empty($slides)) {
         }
         .hero-pimpinan-photo--bupati { aspect-ratio: 1.45; }
         .hero-pimpinan-box--bappelitbangda .hero-pimpinan-photo {
-            width: 100%;
+            width: 90%;
             aspect-ratio: 1.45;
             overflow: hidden;
         }
