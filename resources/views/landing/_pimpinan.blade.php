@@ -16,8 +16,8 @@
             ],
         ],
         'kaban' => [
-            'foto'  => 'images/pimpinan/kaban.webp',
-            'fallback' => 'images/pimpinan/kaban.webp',
+            'foto'  => 'images/pimpinan/kaban-sekban-utuh.webp',
+            'fallback' => 'images/pimpinan/kaban-sekban-utuh.webp',
             'judul' => 'Pimpinan BAPPELITBANGDA',
             'sub'   => 'Badan Perencanaan Pembangunan, Penelitian dan Pengembangan Daerah (Bappelitbangda) Kabupaten Nias Barat',
             'orang' => [
@@ -83,7 +83,7 @@
                 <picture class="pimpinan-photo--bappelitbangda">
                     <img src="{{ asset($p['foto']) }}" alt="Kepala Badan dan Sekretaris BAPPELITBANGDA"
                          class="mx-auto block w-full max-w-[400px] h-auto"
-                         loading="lazy" decoding="async" width="900" height="689">
+                         loading="lazy" decoding="async" width="1501" height="1048">
                 </picture>
             </div>
 

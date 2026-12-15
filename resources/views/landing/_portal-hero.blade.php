@@ -39,7 +39,7 @@ if (empty($slides)) {
                     </div>
                     <div class="hero-pimpinan-box hero-pimpinan-box--bappelitbangda">
                         <div class="hero-pimpinan-photo">
-                            <img src="{{ asset('images/pimpinan/kaban.webp') }}" alt="Kepala Badan dan Sekretaris Bappelitbangda" loading="eager" decoding="async" width="900" height="689">
+                            <img src="{{ asset('images/pimpinan/kaban-sekban-utuh.webp') }}" alt="Kepala Badan dan Sekretaris Bappelitbangda" loading="eager" decoding="async" width="1501" height="1048">
                         </div>
                         <div class="hero-pimpinan-names">
                             <div><span>Kepala Bappelitbangda</span><strong>Yupiter Hia, S.T., M.Si</strong></div>
@@ -217,8 +217,6 @@ if (empty($slides)) {
         .hero-pimpinan-photo--bupati { aspect-ratio: 1.45; }
         .hero-pimpinan-box--bappelitbangda .hero-pimpinan-photo {
             width: 90%;
-            aspect-ratio: 1.45;
-            overflow: hidden;
         }
         .hero-pimpinan-names { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
         .hero-pimpinan-names span { font-size: clamp(8px, .7vw, 12px); }
