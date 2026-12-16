@@ -62,6 +62,7 @@ class LandingController extends Controller
             $byOpd = DB::table('rad_pgbpsdl')->join('rad_opds', 'rad_opds.id', '=', 'rad_pgbpsdl.rad_opd_id')
                 ->select('rad_opds.nama')
                 ->selectRaw('COUNT(*) AS total, SUM(CASE WHEN '.$complete.' THEN 1 ELSE 0 END) AS filled')
+                ->where('rad_opds.nama', 'not like', 'Badan Pusat Statistik%')
                 ->groupBy('rad_opds.id', 'rad_opds.nama')->orderBy('rad_opds.nama')->get();
             $total = $byOpd->sum('total');
             $filled = $byOpd->sum('filled');
@@ -70,7 +71,8 @@ class LandingController extends Controller
                 'opds' => $byOpd->map(fn ($row) => ['name' => $row->nama, 'total' => (int) $row->total,
                     'filled' => (int) $row->filled,
                     'percent' => $row->total ? (int) round($row->filled * 100 / $row->total) : 0])->all(),
-                'updated' => DB::table('rad_pgbpsdl')->max('updated_at')];
+                'updated' => DB::table('rad_pgbpsdl')->join('rad_opds', 'rad_opds.id', '=', 'rad_pgbpsdl.rad_opd_id')
+                    ->where('rad_opds.nama', 'not like', 'Badan Pusat Statistik%')->max('rad_pgbpsdl.updated_at')];
         }
 
         return view('landing', compact(

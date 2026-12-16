@@ -8,13 +8,13 @@
         <p class="rad-progress-subtitle">RAD PGBPSDL Kabupaten Nias Barat</p>
         <section class="rad-progress-overall" aria-label="Progres keseluruhan">
             <div class="rad-progress-title-row"><h3>Progres Keseluruhan</h3><strong>{{ $progress['percent'] }}%</strong></div>
-            <div class="rad-progress-track" role="progressbar" aria-valuenow="{{ $progress['percent'] }}" aria-valuemin="0" aria-valuemax="100" aria-label="Progres keseluruhan"><span style="--rad-progress-width: {{ $progress['percent'] }}%"></span></div>
+            <div class="rad-progress-track" data-progress-level="{{ $progress['percent'] === 100 ? 'complete' : ($progress['percent'] >= 80 ? 'high' : ($progress['percent'] >= 50 ? 'medium' : 'low')) }}" role="progressbar" aria-valuenow="{{ $progress['percent'] }}" aria-valuemin="0" aria-valuemax="100" aria-label="Progres keseluruhan"><span style="--rad-progress-width: {{ $progress['percent'] }}%"></span></div>
             <p>{{ $progress['filled'] }} dari {{ $progress['total'] }} indikator lengkap</p>
         </section>
         <section class="rad-progress-opds" aria-label="Progres per OPD"><h3>Progres per OPD</h3>
             <div class="rad-progress-opd-list">
                 @foreach($progress['opds'] as $opd)
-                    <div class="rad-progress-opd-row"><span class="rad-progress-opd-name">{{ $opd['name'] }}</span><div class="rad-progress-track" role="progressbar" aria-valuenow="{{ $opd['percent'] }}" aria-valuemin="0" aria-valuemax="100" aria-label="{{ $opd['name'] }}"><span style="--rad-progress-width: {{ $opd['percent'] }}%"></span></div><strong>{{ $opd['percent'] }}%</strong><small>{{ $opd['filled'] }}/{{ $opd['total'] }}</small></div>
+                    <div class="rad-progress-opd-row"><span class="rad-progress-opd-name">{{ $opd['name'] }}</span><div class="rad-progress-track" data-progress-level="{{ $opd['percent'] === 100 ? 'complete' : ($opd['percent'] >= 80 ? 'high' : ($opd['percent'] >= 50 ? 'medium' : 'low')) }}" role="progressbar" aria-valuenow="{{ $opd['percent'] }}" aria-valuemin="0" aria-valuemax="100" aria-label="{{ $opd['name'] }}"><span style="--rad-progress-width: {{ $opd['percent'] }}%"></span></div><strong>{{ $opd['percent'] }}%</strong><small>{{ $opd['filled'] }}/{{ $opd['total'] }}</small></div>
                 @endforeach
             </div>
         </section>
