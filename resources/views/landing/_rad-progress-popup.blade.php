@@ -2,7 +2,7 @@
     <div class="rad-progress-inner">
         <header class="rad-progress-header">
             <img src="{{ asset('images/logo-sicerah-emas-small.webp') }}" alt="SICERAH" width="640" height="213">
-            <button type="button" class="rad-progress-close" data-rad-close aria-label="Tutup notifikasi">&times;</button>
+            <button type="button" class="rad-progress-close" data-rad-close aria-label="Tutup notifikasi"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M5 5l14 14M19 5 5 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
         </header>
         <h2 id="rad-progress-title">Progres Pengisian Data</h2>
         <p class="rad-progress-subtitle">RAD PGBPSDL Kabupaten Nias Barat</p>

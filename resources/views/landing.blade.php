@@ -11,27 +11,33 @@
     @include('landing._rad-progress-popup', ['progress' => $radProgress])
     <script src="{{ asset('assets/rad-progress-popup.js') }}?v={{ filemtime(public_path('assets/rad-progress-popup.js')) }}" defer></script>
 @endif
-<div x-data="indicatorExplorer()" class="space-y-8">
+<div x-data="indicatorExplorer()" class="landing-page space-y-8">
 
     {{-- =========================================================================
        1. HERO SECTION (BANNER HORIZONTAL + 4 STATISTIK MENGAMBANG)
        ========================================================================= --}}
     @include('landing._portal-hero')
-    @include('landing._sinkronisasi')
-    @if($latestNews ?? null)
-        <section class="portal-page publication-home" aria-labelledby="berita-terbaru-title">
-            <div class="publication-home-heading">
-                <h2 id="berita-terbaru-title">Berita Terbaru</h2>
-                <a class="publication-read" href="{{ route('publik.publikasi') }}">Semua publikasi <span aria-hidden="true">&rarr;</span></a>
-            </div>
-            @include('publications._featured', ['publication' => $latestNews, 'heading' => 'h3'])
-        </section>
-    @endif
-    <div data-external-publications data-url="{{ route('landing.external-publications') }}">
-        <div data-publications-content aria-live="polite">
-            <p class="max-w-7xl mx-auto px-4 py-4 text-sm text-slate-500">Memuat publikasi BPS dan PASADA…</p>
+    <div class="landing-editorial">
+        <div class="landing-editorial-main">
+            @include('landing._sinkronisasi')
+            @if($latestNews ?? null)
+                <section class="portal-page publication-home" aria-labelledby="berita-terbaru-title">
+                    <div class="publication-home-heading">
+                        <h2 id="berita-terbaru-title">Berita Terbaru</h2>
+                        <a class="publication-read" href="{{ route('publik.publikasi') }}">Semua publikasi <span aria-hidden="true">&rarr;</span></a>
+                    </div>
+                    @include('publications._featured', ['publication' => $latestNews, 'heading' => 'h3'])
+                </section>
+            @endif
         </div>
-        <p data-publications-error hidden class="max-w-7xl mx-auto px-4 text-sm text-slate-500">Publikasi eksternal belum dapat dimuat. <a href="{{ route('bps.index') }}">Buka BPS</a> atau <a href="{{ route('pasada.index') }}">PASADA</a>.</p>
+        <aside class="landing-editorial-sidebar" aria-label="Publikasi BPS dan PASADA">
+            <div data-external-publications data-url="{{ route('landing.external-publications') }}">
+                <div data-publications-content aria-live="polite">
+                    <p class="text-sm text-slate-500">Memuat publikasi BPS dan PASADA…</p>
+                </div>
+                <p data-publications-error hidden class="text-sm text-slate-500">Publikasi eksternal belum dapat dimuat. <a href="{{ route('bps.index') }}">Buka BPS</a> atau <a href="{{ route('pasada.index') }}">PASADA</a>.</p>
+            </div>
+        </aside>
     </div>
 
 
