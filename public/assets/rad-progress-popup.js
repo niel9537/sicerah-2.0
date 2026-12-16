@@ -1,10 +1,8 @@
 (() => {
     const dialog = document.querySelector('[data-rad-progress]');
     if (!dialog || !dialog.showModal) return;
-    const key = 'sicerah-rad-progress-visited-v1';
-    try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, '1'); } catch (_) {}
     const show = () => {
-        dialog.showModal();
+        if (!dialog.open) dialog.showModal();
         requestAnimationFrame(() => dialog.classList.add('rad-progress-visible'));
     };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', show, { once: true });

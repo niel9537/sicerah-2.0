@@ -12,7 +12,7 @@
     @if($pasadaItems->isNotEmpty())
         <div class="pasada-home-grid">
             @foreach($pasadaItems as $item)
-                @include('pasada._card', ['item' => $item])
+                @include('pasada._card', ['item' => $item, 'bookLayout' => (bool) $item['download']])
             @endforeach
         </div>
     @else

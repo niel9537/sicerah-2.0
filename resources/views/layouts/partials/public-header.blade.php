@@ -60,9 +60,9 @@
         <div class="portal-motivation-track" aria-hidden="true">
             @for($copy = 0; $copy < 2; $copy++)
             <div class="portal-motivation-copy">
-                <span>Perencanaan yang baik adalah langkah awal perubahan.</span><b>&#10022;</b>
-                <span>Data yang akurat, arah yang tepat, pembangunan yang berdampak.</span><b>&#10022;</b>
-                <span>Bersama merencanakan, bersama mewujudkan Nias Barat CERAH: Cerdas, Sejahtera, dan Sehat.</span><b>&#10022;</b>
+                <span>Perencanaan yang baik adalah langkah awal perubahan.</span><b>&#183;</b>
+                <span>Data yang akurat, arah yang tepat, pembangunan yang berdampak.</span><b>&#183;</b>
+                <span>Bersama merencanakan, bersama mewujudkan Nias Barat CERAH: Cerdas, Sejahtera, dan Sehat.</span><b>&#183;</b>
             </div>
             @endfor
         </div>

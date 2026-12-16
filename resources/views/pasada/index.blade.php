@@ -38,7 +38,7 @@
         </div>
         <div @class(['bps-grid', 'bps-publications' => $category === 'publikasi'])>
             @forelse($items as $item)
-                @include('pasada._card', ['item' => $item])
+                @include('pasada._card', ['item' => $item, 'bookLayout' => $category === 'publikasi'])
             @empty
                 <div class="bps-state"><h2>{{ $keyword ? 'Tidak ada hasil pencarian' : 'Belum ada data untuk pilihan ini' }}</h2></div>
             @endforelse

@@ -16,8 +16,14 @@
         <div class="bps-result-meta"><p>{{ number_format($result['total'], 0, ',', '.') }} {{ $category === 'publication' ? 'publikasi' : ($category === 'indicators' ? 'indikator' : 'tabel') }} tersedia</p><span>Diambil dari BPS: {{ \Carbon\Carbon::parse($result['retrieved_at'])->timezone('Asia/Jakarta')->format('d/m/Y H:i') }} WIB</span></div>
         <div class="bps-grid {{ $category === 'publication' ? 'bps-publications' : '' }}">
         @forelse($result['items'] as $item)
-            <article class="bps-card">
-                @if($category === 'publication' && $item['cover'])<img class="bps-cover" src="{{ $item['cover'] }}" alt="Sampul {{ $item['title'] }}" loading="lazy" referrerpolicy="no-referrer">@endif
+            <article @class(['bps-card', 'publication-book-card' => $category === 'publication'])>
+                @if($category === 'publication')
+                    @include('publications._book-cover', [
+                        'title' => $item['title'], 'cover' => $item['cover'], 'source' => 'BPS Nias Barat',
+                        'url' => $item['download'] ?: route('bps.index', ['kategori' => 'publication', 'q' => $item['title']]),
+                        'external' => (bool) $item['download'],
+                    ])
+                @endif
                 <div class="bps-card-content">
                     <span class="bps-category">{{ $item['subject'] ?: \App\Services\BpsService::SECTIONS[$category] }}</span>
                     <h2>@if($category === 'statictable' && $item['id'])<a href="{{ route('bps.table', $item['id']) }}">{{ $item['title'] }}</a>@else{{ $item['title'] }}@endif</h2>
