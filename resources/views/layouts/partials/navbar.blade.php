@@ -1,4 +1,4 @@
-<header class="sicerah-admin-navbar sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs transition-all duration-200">
+<header class="sicerah-admin-navbar {{ request()->routeIs('rad.*') ? 'rad-navbar' : '' }} sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs transition-all duration-200">
     <div class="h-20 flex items-center justify-between px-4 sm:px-6 lg:px-8">
         {{-- Toggle sidebar mobile & page titles --}}
         <div class="flex items-center gap-3.5">
@@ -32,7 +32,7 @@
             @php
                 $aktif = \App\Models\Periode::aktif()->orderByDesc('tahun')->orderByDesc('triwulan')->first();
             @endphp
-            @if($aktif && auth()->user()->role !== 'inspektorat')
+            @if($aktif && auth()->user()->role !== 'inspektorat' && ! auth()->user()->isRadOperator())
                 <span class="hidden md:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-amber-50/80 border border-amber-200/60 text-amber-800 text-xs font-semibold shadow-xs">
                     <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
                     <span>Periode: {{ $aktif->label }}</span>
@@ -69,7 +69,7 @@
                         <p class="text-sm font-bold text-slate-900">{{ auth()->user()->nama }}</p>
                         <p class="text-xs text-slate-500">{{ auth()->user()->email }}</p>
                     </div>
-                    @if(auth()->user()->role !== 'inspektorat')
+                    @if(auth()->user()->role !== 'inspektorat' && ! auth()->user()->isRadOperator())
                     <a href="{{ route('profile.edit') }}" class="flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50 transition">
                         <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>

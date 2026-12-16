@@ -4,6 +4,7 @@
             'label' => 'Menu',
             'items' => [
                 ['label' => 'Perencanaan', 'route' => 'dashboard', 'icon' => 'layers'],
+                ['label' => 'RAD PGBPSDL', 'route' => 'rad.index', 'icon' => 'clipboard', 'roles' => ['super_admin', 'admin_bappeda']],
                 ['label' => 'Data BPS Nias Barat', 'route' => 'bps.index', 'icon' => 'chart'],
             ],
         ],
@@ -68,6 +69,12 @@
         'map'      => '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 18l-6 3V6l6-3 6 3 6-3v15l-6 3-6-3zm0 0V3m6 18V6"/></svg>',
     ];
     $currentRole = auth()->user()?->role;
+    $radOnly = auth()->user()?->isRadOperator();
+    if ($radOnly) {
+        $navGroups = [['label' => 'Pengisian data OPD', 'items' => [
+            ['label' => 'RAD PGBPSDL', 'route' => 'rad.index', 'icon' => 'clipboard'],
+        ]]];
+    }
     if ($currentRole === 'inspektorat') {
         $navGroups = [['label' => 'Pelaporan & Kinerja', 'items' => [
             ['label'=>'eMonev ProSN Tahun 2026','route'=>'prosn.index','icon'=>'chart'],
@@ -81,7 +88,7 @@
 
     {{-- Brand Header with Official SICERAH Logo --}}
     <div class="flex items-center justify-center h-24 px-5 border-b border-slate-100 bg-white">
-        <a href="{{ route($currentRole === 'inspektorat' ? 'prosn.index' : 'dashboard') }}" class="flex items-center justify-center w-full group py-2">
+        <a href="{{ route($radOnly ? 'rad.index' : ($currentRole === 'inspektorat' ? 'prosn.index' : 'dashboard')) }}" class="flex items-center justify-center w-full group py-2">
             <div class="logo-shimmer-wrapper rounded-lg bg-white px-2 py-1">
                 <img src="{{ asset('images/logo-sicerah-emas-small.webp') }}"
                      alt="SICERAH Nias Barat"
@@ -138,7 +145,7 @@
                 <p class="text-xs font-semibold text-slate-800 truncate">{{ auth()->user()->nama }}</p>
                 <p class="text-[10px] text-slate-500 truncate">{{ auth()->user()->roleLabel() }}</p>
             </div>
-            @if($currentRole !== 'inspektorat')
+            @if($currentRole !== 'inspektorat' && ! $radOnly)
             <a href="{{ route('profile.edit') }}" title="Pengaturan Akun" class="text-slate-500 hover:text-red-800 p-1 rounded-lg hover:bg-slate-100 transition">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Indikator;
 use App\Models\JdihDokumen;
 use App\Models\Publication;
+use App\Models\RadIndicator;
 use App\Models\RpjmdIndicatorSource;
 use App\Services\IndicatorDataService;
 use App\Services\BpsService;
@@ -13,6 +14,8 @@ use App\Services\PlanningRegister;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
 class LandingController extends Controller
@@ -51,10 +54,29 @@ class LandingController extends Controller
         $latestNews = Publication::select($publicationColumns)->published()->where('kategori', 'Berita')
             ->orderByDesc('published_at')->orderByDesc('id')->first();
 
+        $radProgress = null;
+        if (Schema::hasTable('rad_pgbpsdl') && Schema::hasTable('rad_opds')) {
+            $complete = collect(RadIndicator::INPUT_VALUE_FIELDS)
+                ->map(fn ($field) => "rad_pgbpsdl.{$field} IS NOT NULL")
+                ->implode(' AND ');
+            $byOpd = DB::table('rad_pgbpsdl')->join('rad_opds', 'rad_opds.id', '=', 'rad_pgbpsdl.rad_opd_id')
+                ->select('rad_opds.nama')
+                ->selectRaw('COUNT(*) AS total, SUM(CASE WHEN '.$complete.' THEN 1 ELSE 0 END) AS filled')
+                ->groupBy('rad_opds.id', 'rad_opds.nama')->orderBy('rad_opds.nama')->get();
+            $total = $byOpd->sum('total');
+            $filled = $byOpd->sum('filled');
+            $radProgress = ['total' => $total, 'filled' => $filled,
+                'percent' => $total ? (int) round($filled * 100 / $total) : 0,
+                'opds' => $byOpd->map(fn ($row) => ['name' => $row->nama, 'total' => (int) $row->total,
+                    'filled' => (int) $row->filled,
+                    'percent' => $row->total ? (int) round($row->filled * 100 / $row->total) : 0])->all(),
+                'updated' => DB::table('rad_pgbpsdl')->max('updated_at')];
+        }
+
         return view('landing', compact(
             'carouselPublications', 'latestNews', 'tahun', 'tahunRange', 'indikatorDaerah',
             'ringkasanMakro', 'planningContent', 'planningPeriod',
-            'jdihTerbaru', 'terakhirDiperbarui'
+            'jdihTerbaru', 'terakhirDiperbarui', 'radProgress'
         ));
     }
 

@@ -6,6 +6,11 @@
 @section('meta_description', 'Portal SICERAH Bappelitbangda Kabupaten Nias Barat, Bumi Aekhula. Akses data pembangunan, RPJMD, IKU, IKD, statistik BPS, WebGIS, dan publikasi daerah.')
 
 @section('content')
+@if($radProgress && $radProgress['total'] > 0)
+    <link rel="stylesheet" href="{{ asset('assets/rad-progress-popup.css') }}?v={{ filemtime(public_path('assets/rad-progress-popup.css')) }}">
+    @include('landing._rad-progress-popup', ['progress' => $radProgress])
+    <script src="{{ asset('assets/rad-progress-popup.js') }}?v={{ filemtime(public_path('assets/rad-progress-popup.js')) }}" defer></script>
+@endif
 <div x-data="indicatorExplorer()" class="space-y-8">
 
     {{-- =========================================================================

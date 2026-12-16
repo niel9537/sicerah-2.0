@@ -36,6 +36,7 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return [
+            'rad_only' => 'boolean',
             'password' => 'hashed',
             'email_verified_at' => 'datetime',
         ];
@@ -69,6 +70,9 @@ class User extends Authenticatable
 
     public function roleLabel(): string
     {
+        if ($this->isRadOperator()) {
+            return 'Operator RAD PGBPSDL';
+        }
         return match ($this->role) {
             self::ROLE_SUPER_ADMIN   => 'Super Administrator',
             self::ROLE_ADMIN_BAPPEDA => 'Admin Bappeda',
@@ -78,5 +82,15 @@ class User extends Authenticatable
             self::ROLE_PIMPINAN      => 'Pimpinan',
             default                  => '-',
         };
+    }
+
+    public function isRadOperator(): bool
+    {
+        return (bool) $this->rad_only;
+    }
+
+    public function radOpd(): BelongsTo
+    {
+        return $this->belongsTo(RadOpd::class, 'rad_opd_id');
     }
 }

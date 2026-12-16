@@ -11,7 +11,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        $middleware->web(append: [\App\Http\Middleware\RestrictInspektorat::class]);
+        $middleware->web(append: [\App\Http\Middleware\RestrictRadAccess::class, \App\Http\Middleware\RestrictInspektorat::class]);
         $middleware->alias([
             'role' => \App\Http\Middleware\EnsureRole::class,
         ]);

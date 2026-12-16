@@ -28,6 +28,12 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
+        if ($request->user()->isRadOperator()) {
+            $request->session()->forget('url.intended');
+
+            return redirect()->route('rad.index');
+        }
+
         if ($request->user()->role === 'inspektorat') {
             $request->session()->forget('url.intended');
 
