@@ -1,7 +1,7 @@
 <dialog class="rad-progress-dialog" id="rad-progress-dialog" aria-labelledby="rad-progress-title" data-rad-progress>
     <div class="rad-progress-inner">
         <header class="rad-progress-header">
-            <img src="{{ asset('images/logo-sicerah-red-hq.png') }}" alt="SICERAH" width="570" height="138">
+            <img src="{{ asset('images/logo-sicerah-emas-small.webp') }}" alt="SICERAH" width="640" height="213">
             <button type="button" class="rad-progress-close" data-rad-close aria-label="Tutup notifikasi">&times;</button>
         </header>
         <h2 id="rad-progress-title">Progres Pengisian Data</h2>
